@@ -14,7 +14,7 @@ Yaskawa, Comau, UR). Built in eleven milestones in Python and C++, simulated in 
 <p align="center"><sub>Blender render of simulated run 1 of 20: belt 0.2 m/s, camera 20 Hz, 80 ms latency.
 Final tool error 0.92 mm (tolerance 3 mm); worst of 20: 1.74 mm.</sub></p>
 
-**Web page:** [robot-guidance-moving-line.mohsen-naman-eng.workers.dev](https://robot-guidance-moving-line.mohsen-naman-eng.workers.dev): the full study with videos and results.
+**Web page:** [mohsen-naman.github.io/robot-guidance-moving-line](https://mohsen-naman.github.io/robot-guidance-moving-line/): the full study with videos and results.
 
 **New here? Start with the [user guide (GUIDE.md)](GUIDE.md): step-by-step commands from zero to the running demo.**
 
