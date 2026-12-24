@@ -153,7 +153,7 @@ def test_hold_brand_survives_missed_cycles_during_fast_moves():
 
 
 def test_no_robot_tick_fuses_a_measurement_backlog(monkeypatch):
-    """Review: every image since t=0 (look + approach, ~25) was fused in the FIRST tracking tick (5-7 ms).
+    """Found in testing: every image since t=0 (look + approach, ~25) was fused in the FIRST tracking tick (5-7 ms).
     Now the look images are fused in plan(), outside the cycle, and the approach images as they arrive."""
     from control.tracking import TrackingController
     sizes, orig = [], TrackingController.ingest

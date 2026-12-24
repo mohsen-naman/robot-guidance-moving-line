@@ -99,7 +99,7 @@ On the KUKA mock it is the other way round. The fake controller calls our callba
    The loop waits for the robot (it does not run on a PC timer), takes the **newest** package, and counts the
    controller cycles it missed from the timestamp gaps; more than 5 in a row stop the stream. **Prevents:** drift
    between two clocks, and, worse, a slow policy reading old buffered packages: the first version did exactly that
-   (review round 1): a 6 ms policy on the 2 ms clock saw 0.60 s of robot time in 2.24 s of wall time, more than a
+   (found live on URSim): a 6 ms policy on the 2 ms clock saw 0.60 s of robot time in 2.24 s of wall time, more than a
    second stale by the end, and never stopped. Now it stops after 6 missed cycles with a reason. The controller timestamps
    are exactly 2.000 ms apart. Our wall clock saw 3.0 ± 0.36 ms, because the emulated controller runs at about
    0.67× real time. A PC-timed loop would have been wrong by 50 %.

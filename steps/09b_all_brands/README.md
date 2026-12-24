@@ -1,14 +1,12 @@
 # Step 09b — One layer for every brand
 
-**Status:** done — independent review APPROVED (round 3, extra round).
+**Status:** done.
+
+At the time of this step:
 - 458 contract tests over 14 adapter ids, plus 69 brand-format tests.
-- **URSim live:**
-  - full suite: 805 passed, 63 skipped;
-  - contract + formats: 464 passed, 63 skipped.
-  - Every live run now keeps its `-rf` output in `results/pytest_ursim_live_<n>.txt`, so a failure names its test.
-- **Live flake record:** 28 full live runs (14 during the build, 14 in independent review) had 1 unidentified failure. It was not reproduced in 65 targeted reruns, and is treated as an emulation timing artefact until it recurs with a name.
-  - The review's suspect, the 20-cycle clock-rate probe in the late-reply test, is now bounded to [0.5, 1.0].
-- **Without URSim:** full suite 783 passed, 85 skipped (URSim tests skip cleanly).
+- URSim live: full suite 805 passed, 63 skipped; contract + formats 464 passed, 63 skipped. Each live run keeps its `-rf` output in `results/pytest_ursim_live_<n>.txt`, so a failure names its test.
+- Live flake record: 28 full live runs had 1 unidentified failure, not reproduced in 65 targeted reruns; treated as an emulation timing artefact until it recurs with a name. The 20-cycle clock-rate probe in the late-reply test is bounded to [0.5, 1.0].
+- Without URSim: full suite 783 passed, 85 skipped (URSim tests skip cleanly).
 
 This is an extension of step 9. Step 9 had one interface, a sim, ABB-like and KUKA-RSI-like mocks, and URSim. Step 9b gives **every brand** (FANUC, ABB, UR, KUKA, Yaskawa, COMAU) a static adapter and a streaming adapter behind **one entry point**. It also decides **static vs moving line from capabilities only**.
 
@@ -52,7 +50,7 @@ This step shows how to design one robot abstraction across six brands, with sour
   - The hold-adapter stop sits in the fake controller's loop (`mock_base.run_stream`) only to keep the mocks simple. In a real driver it belongs in the adapter, as `ursim_rtde._stream_loop` does it.
   - EGM: whether EGM has its own communication timeout could not be verified on 2026-12-07. The ABB manual URL returned 403, and the forum only documents `CondTime`, a convergence timeout. So our adapter supervises.
 
-  `miss_note` says what a miss is on that brand: a late RSI reply, a skipped RTDE cycle, a Stream Motion queue underrun. This replaces `late_replies_allowed`, which meant two different things (review carry-over).
+  `miss_note` says what a miss is on that brand: a late RSI reply, a skipped RTDE cycle, a Stream Motion queue underrun. This replaces `late_replies_allowed`, which meant two different things.
 - **Mode = which interface, not which behaviour.** `static` is the messaging interface every brand has (S). `stream` is the per-cycle interface. For KUKA, Yaskawa and COMAU the streaming interface is our *candidate* [A], not a validated moving-line route. The adapter carries that fact in `capabilities.moving_line`. `select_route` returns OK plus a warning for those brands, and never hides the fact.
 - **Routes from capabilities and our loop budget.** `select_route(caps, need, travel_m, loop_period_min_s=PYTHON_LOOP_BUDGET_S)`:
   - `travel_m` is required for tracking.
@@ -63,13 +61,13 @@ This step shows how to design one robot abstraction across six brands, with sour
   - Moving-line status is an enum, `moving_line_status` ∈ {documented, candidate, simulation}, not parsed text.
 - **KUKA RSI limit profiles** (`make_robot("kuka", "stream", limits=...)`). The limits are configured RSI object parameters:
   - `default`: ±5 mm / 5° per axis, stop beyond 6 mm (S-3p);
-  - `engineered` [A]: ±1000 mm / 30°, stop beyond 1000 mm. This is the **K2-ABS** case of an earlier study of mine (not published here). Our adapter streams "target − start pose", so the correction equals the full 600 mm of travel. That study flagged this as **not validated and not shown to be configurable on a real KUKA**.
+  - `engineered` [A]: ±1000 mm / 30°, stop beyond 1000 mm. Our adapter streams "target − start pose", so the correction equals the full 600 mm of travel. It is **not validated and not shown to be configurable on a real KUKA**.
 
   The route says OK only with that warning, plus: risk assessment, and the vendor safety layer stays active. Our tracking side has no travel envelope; step 7 has only the IK goal-jump check, and the offset-plausibility clamp is step-4 only.
 
-  That study's validated-in-sim FAIL → PASS was **K2-WIDE** [A]: a programmed path at nominal line speed, plus a ±100 mm correction that absorbs only the speed mismatch (about 20–60 mm p95). The **hybrid route** [A] is noted, not implemented, in two versions (see `results/routes.md`):
+  The **hybrid route** [A] is noted, not implemented, in two versions (see `results/routes.md`):
   - controller conveyor tracking from an encoder;
-  - K2-WIDE's programmed nominal-speed path, with no encoder.
+  - a programmed nominal-speed path with no encoder, plus a wider correction (e.g. ±100 mm) that absorbs only the speed mismatch.
 
   That the brands with a documented moving-line interface (FANUC, ABB, UR) all stream full targets falls out of the data.
 - **Shared base, brand hooks.** A brand supplies the protocol constants (message names, stamp key and unit, pose codec), `apply(reply)` on the robot side and `encode(target)` on our side. The loop, deadline, miss rule, speed and limit checks are shared, so a new brand is about 60 lines.
@@ -117,23 +115,17 @@ Step-10 notes on the two generated tables (kept here, because `make_results.py` 
 | One late reply mid-ramp | robot stops (underrun), 5 cycles | held, continues | held, continues | held, continues | held, continues | held, continues |
 | Policy 3× slower than the cycle | robot stops at once (> 0) | robot holds, adapter stops after 26 (> 25); the robot never moved | adapter stops after 6 (> 5) | robot stops after 4 (> 3) | adapter stops after 26 (> 25) | adapter stops after 251 (> 250) |
 | Ask 8 mm (ramped) | 8.000 mm | 8.000 mm | 8.000 mm | default 5.000 mm (clamped); engineered 8.000 mm | 8.000 mm | 8.000 mm |
-| Tracking route (0.6 m travel, Python loop 1.1 ms × 1.5) | OK | OK | OK | default **refused** (±5 mm per axis); engineered (K2-ABS, not validated) OK + warning | OK + warning (candidate) | **refused** (0.4 ms < 1.65 ms = 1.5 × 1.1 ms loop budget); OK with the C++ loop |
-| Step-7 tracking, steady error mean / max (mocks; not run on URSim) | 0.70 / 0.94 mm | 0.69 / 0.92 mm | 0.69 / 0.93 mm (UR **mock**) | engineered (mock only, K2-ABS): 0.69 / 0.92 mm | 0.69 / 0.92 mm | refused |
+| Tracking route (0.6 m travel, Python loop 1.1 ms × 1.5) | OK | OK | OK | default **refused** (±5 mm per axis); engineered (not validated) OK + warning | OK + warning (candidate) | **refused** (0.4 ms < 1.65 ms = 1.5 × 1.1 ms loop budget); OK with the C++ loop |
+| Step-7 tracking, steady error mean / max (mocks; not run on URSim) | 0.70 / 0.94 mm | 0.69 / 0.92 mm | 0.69 / 0.93 mm (UR **mock**) | engineered (mock only): 0.69 / 0.92 mm | 0.69 / 0.92 mm | refused |
 | Yaskawa 1 mm step, feedback lags 3 cycles | | | | | command-pose rule: max 1.000 mm; feedback rule: 4.000 mm, then a speed stop | |
 
 macOS is not a real-time OS. At 0.4 ms the spin-waiting mock robot itself stalled for up to 8 ms in one run (std 0.16 ms; 1.4 ms in the latest run, with 1 miss in 2500), which is the practical reason Open Controller needs a Linux RTOS on the PC (S).
 
 ## Pitfalls hit
-- **Review round 1, found on live URSim:**
+- **Found on live URSim:**
   - A correction test read the pose before servoj had settled (6.41 mm of 8).
   - A "late" reply was timed in wall time, while URSim (0.67× real time) counts misses in robot time.
   - Fixed: settle inside ONE stream (a second stream would restart the RSI nominal and add 3 mm more), and measure the controller clock rate before injecting a delay of ≥ 3 robot periods.
 - **Z-Y-Z yaw sign:** the first `matrix_to_euler_zyz` used `-sin c` where `R @ Rz(c)ᵀ` needs `+sin c`. The 5000-sample random round trip gave an error of 2.0 and caught it at once. Rx(90) must read (−90, 90, 90).
 - **Pinned-test trap:** the first COMAU pin used e3 = 0, where Z-Y-Z and Z-Y-X give the same matrix. The test could not tell the conventions apart. It now uses (0, 90, 90).
 - **`np.allclose` default rtol (1e-5)** made "the robot moved" look like "it did not". Movement checks now use an absolute max difference.
-
-## Review notes
-- **Round 1 — CHANGES REQUESTED:** 2 contract tests failed on live URSim (read before servo settled; misses counted in wall time vs robot time); `select_route` said OK for COMAU 0.4 ms tracking that the Python loop can't meet; Yaskawa increments computed from lagging feedback (overshoot/oscillation on real hardware). Fixed, and KUKA RSI limit profiles added.
-- **Round 2 — CHANGES REQUESTED:** code fixes verified live (14 full + 65 targeted runs). Blockers: the engineered KUKA profile was credited with the earlier study's PASS, which was a different design (K2-WIDE, ±100 mm on a line-speed path) — ours is the unvalidated K2-ABS case; one unexplained live failure in 28 runs. A third round was added.
-- **Round 3 — APPROVED:** docs now honest (K2-ABS vs K2-WIDE, no tracking plausibility clamp claimed), flake recorded with `-rf` per run, hold limits from 100 ms, 1.5× loop-budget margin.
-- **Carry to step 10:** step 7 tracking has only a goal-jump check (no offset plausibility clamp); COMAU Z-Y-Z is self-consistent only; tracking not run on URSim (UR result = mock); `miss_note` strings hard-code 25/250.

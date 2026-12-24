@@ -1,6 +1,6 @@
 # Step 02 — Kinematics (UR5e)
 
-**Status:** done — 195 tests pass (40 new), independent review APPROVED (round 1).
+**Status:** done.
 
 This step shows how to go from a guidance target pose to safe joint angles: FK, all 8 IK solutions, the right one
 for the current robot state, and reach and singularity checks, validated against MuJoCo (ROLE_MAP row 1).
@@ -43,7 +43,7 @@ FK, analytical IK with all 8 solutions, closest solution, Jacobian, singularity 
   provenance in `SOURCE.txt`). Nothing is fetched at runtime and nothing is written outside the repo.
 
 ## Results
-Saved in `results/`: `pytest_2a..2d.txt`, `pytest_all.txt`, `numbers.txt`, `ur5e_home.png`, `ik_8_solutions.png`.
+Saved in `results/`: `pytest_all.txt`, `numbers.txt`, `ur5e_home.png`, `ik_8_solutions.png`.
 
 | Metric | Value | Notes |
 |---|---|---|
@@ -68,11 +68,3 @@ Saved in `results/`: `pytest_2a..2d.txt`, `pytest_all.txt`, `numbers.txt`, `ur5e
 - **Wrong expectation in my own limits test:** near the +2π limit, the closest legal solution is another IK branch,
   not the same branch unwound. The test now checks the real property: within limits, reaches the pose, max move < π.
 - **Offscreen framebuffer** defaults to 640×480. It is raised in `UR5eScene.__init__` so the vendored XML stays untouched.
-
-## Review notes
-**APPROVED, round 1**, no blocking issues; claims re-measured independently.
-Carry into later steps:
-- **Step 10:** two DH tables — sim must use `MENAGERIE_UR5E_DH` (FK/IK default to official `UR5E_DH`; forgetting `dh=` is a silent ~1.5 mm error). Store the table (and joint limits — Menagerie elbow is ±π) on the scene and take them from there.
-- Wrist-singularity snap (|sin θ5| < 1e-6) costs up to ~1e-6 rad (now stated in LEARN).
-- Step 7: near θ5 = 0 joint speeds grow ~1/sin θ5 — add a per-cycle Δq / joint-velocity check.
-- Minor: r < 1e-12 reason is "inside d4 cylinder", not "shoulder singularity"; duplicate-solution tol 1e-9 → ~1e-6; reject current joints outside limits.

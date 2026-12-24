@@ -113,7 +113,7 @@ lines += ["Honest reading: macOS is not a real-time OS. The loop itself is deter
           "allocations, no locks); the wake-up tail is the OS scheduler's. A normal thread's timer is coalesced "
           "(wakes ~0.4-1.5 ms late, by design, to save power); the time-constraint policy removes most of that, "
           "but nothing bounds the worst case (no RT kernel, no isolation, no memory locking on macOS): quote the RT-policy "
-          "worst case as 'tens to ~100 us' (a reviewer rerun measured 126 us; these are single 10 s runs on one "
+          "worst case as 'tens to ~100 us' (a rerun measured 126 us; these are single 10 s runs on one "
           "machine). On Linux one would add PREEMPT_RT, "
           "SCHED_FIFO priority, mlockall(MCL_CURRENT|MCL_FUTURE), an isolated core (isolcpus/nohz_full + "
           "affinity) and clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME): typical worst-case wake-up then "

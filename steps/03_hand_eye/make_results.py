@@ -137,7 +137,7 @@ say(f"in-sample target scatter (15 fit stations): {H[2]*1e3:.2f} mm, {np.degrees
 say(f"held-out target error (5 new stations):     {H[0]*1e3:.2f} mm, {np.degrees(H[1]):.3f} deg")
 say("  -> use the held-out number for a pass/fail threshold.")
 
-# --- the near-180 deg trap (review round 1) ---------------------------------
+# --- the near-180 deg trap ------------------------------------------------
 # 5 stations, one pair rotated 179.9 deg; same construction as the unit test
 # (repo root on sys.path so `tests` imports when run as a script).
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))

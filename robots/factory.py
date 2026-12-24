@@ -157,10 +157,9 @@ def select_route(caps: Capabilities, need: str = "static", travel_m: float | Non
     if caps.moving_line_status not in ("documented", "simulation"):
         warnings_.append(f"not a validated moving-line route: {caps.moving_line}")
     if caps.correction_profile == "engineered":
-        warnings_.append("engineered RSI limits [A] = the K2-ABS case of an earlier (unpublished) study "
-                         "(offset from the start pose = the "
-                         "full travel): not validated, not shown configurable on a real KUKA; needs a risk "
-                         "assessment, the vendor safety layer stays active; our tracking side has only the "
-                         "step-7 goal-jump check, no travel envelope. That study's validated-in-sim option is "
-                         "K2-WIDE (programmed nominal-speed path + ±100 mm correction, the hybrid route)")
+        warnings_.append("engineered RSI limits [A] (offset from the start pose = the full travel): not "
+                         "validated on a real KUKA, not shown configurable there; needs a risk assessment, "
+                         "the vendor safety layer stays active; our tracking side has only the step-7 "
+                         "goal-jump check, no travel envelope. Usual alternative: the hybrid route "
+                         "(programmed nominal-speed path + a small correction, e.g. ±100 mm)")
     return Route(True, need, route, "", "; ".join(warnings_), period)

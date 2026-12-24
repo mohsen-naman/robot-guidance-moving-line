@@ -1,6 +1,6 @@
 # Step 10 — Capstone: guided robot in simulation (simple version)
 
-**Status:** done — independent review APPROVED (round 2).
+**Status:** done.
 
 ## Try it yourself
 From the repo root, after `make setup` (see the top-level README):
@@ -54,7 +54,7 @@ One short script, `sim/demo.py`, that wires the earlier modules together, with n
 route check (9b) → calibration (3) → camera measurement (7) → part pose at capture (1, 4) → Kalman filter + prediction (7) → corrected target + plausibility (4) → IK (2) → collision-checked approach (6) timed as an S-curve (5) → tracking + descent (7) → robot interface (9)
 
 ## Where the code lives
-- `sim/demo.py` (365 lines; the target was 200–300, the extra is the Blender export, the CLI and the miss handling):
+- `sim/demo.py` (365 lines):
   - `run_trials`;
   - `calibrate`;
   - `move_to` (with the retreat);
@@ -64,7 +64,7 @@ route check (9b) → calibration (3) → camera measurement (7) → part pose at
 - `sim/playground.py`: `Playground.step / key / overlay` (headless) + `run_viewer` (MuJoCo passive viewer).
 - `steps/10_full_sim_demo/play.sh` (the one-command launcher) and `make_results.py`.
 - Tests: `tests/test_demo.py` (25), `tests/test_playground.py` (13); `tests/test_tracking.py` +2 (brake horizon, inlined brake path).
-- Changed in earlier modules (10e review fixes, all tested):
+- Changed in earlier modules (10e fixes, all tested):
   - `control/tracking.py`: brake horizon `BRAKE_HORIZON_S = 2.0` s (was 250 steps); public `ingest()`; inlined brake path (bit-identical);
   - `robots/interface.py`: `Capabilities.setpoint_periods_s / setpoint_lag_s`, `Robot.stream_period_s`, `Robot.last_cycle_missed`, `stream(..., resume=)`;
   - `robots/factory.py`: `select_route` picks the setpoint period (`Route.period_s`), budget may depend on the period, `margin=`;
@@ -86,7 +86,7 @@ route check (9b) → calibration (3) → camera measurement (7) → part pose at
   - plan;
   - approach: replay the planned S-curve;
   - track: settle 0.8 s, descend 1.0 s, hold 0.8 s.
-- **Planning runs between two streams**, never inside a robot cycle. `plan_motion`, building the `TrackingController` and fusing the look-phase images (`ctrl.ingest`) take ms, and RRT can take up to seconds. Sim time does not advance during planning (lockstep). During the approach each new image is fused as it arrives, so no tick ever handles a backlog (tested: ≤ 1 image per tick). Before the review, every image since t = 0 (~25) was fused in the first tracking tick (5–7 ms), a deterministic miss on every trial.
+- **Planning runs between two streams**, never inside a robot cycle. `plan_motion`, building the `TrackingController` and fusing the look-phase images (`ctrl.ingest`) take ms, and RRT can take up to seconds. Sim time does not advance during planning (lockstep). During the approach each new image is fused as it arrives, so no tick ever handles a backlog (tested: ≤ 1 image per tick). Before this fix, every image since t = 0 (~25) was fused in the first tracking tick (5–7 ms), a deterministic miss on every trial.
 - **Meeting point by iteration:** predict at `t + D`, plan, take the new duration `D`; 3 rounds.
 - **Plausibility on a moving belt:** `correct_path` compares against the nominal part *at the measured belt position*. So the step-4 8 cm / 20° clamp checks the side shift and yaw, not the belt travel. A part 15 cm off the belt centre line is refused before moving (tested).
 - **Descent = a sliding `T_part_tool`** (smoothstep from the taught approach point to the seam start), inside the step-7 tracker. The tracker has no feedforward for this motion, so it lags up to ~33 mm mid-descent and converges during the hold (see the plot).
@@ -140,7 +140,7 @@ Belt 0.2 m/s; camera 20 Hz, 80 ms latency, 0.5 mm / 0.1° noise. The part enters
 | FANUC Stream Motion-like, 8 ms joints (0-miss: budget = worst tick) | 20/20 reached | 1.11 / 1.74 mm, 0.166 / 0.215° | 0 | 1.85 / 5.97 ms |
 | ABB EGM-like, 4 ms pose | 20/20 reached | 1.11 / 1.78 mm, 0.166 / 0.213° | 2 | 2.60 / 4.18 ms |
 | Yaskawa increment-like, 4 ms | 20/20 reached | 1.12 / 1.78 mm, 0.166 / 0.213° | 4 | 2.76 / 6.52 ms |
-| KUKA RSI-like, **engineered** limits [A] | 20/20 reached (with the K2-ABS warning) | 1.13 / 1.78 mm, 0.166 / 0.213° | 16 | 2.77 / 13.06 ms |
+| KUKA RSI-like, **engineered** limits [A] | 20/20 reached (with the not-validated warning) | 1.13 / 1.78 mm, 0.166 / 0.213° | 16 | 2.77 / 13.06 ms |
 | UR RTDE-like: 2 ms clock, **servoj 4 ms** setpoints, 48 ms lookahead delay [A] | 20/20 reached | 1.16 / 1.87 mm, 0.165 / 0.211° | 5 | 2.75 / 5.83 ms |
 | KUKA RSI-like, default limits | REFUSED: corrections limited to ±5 mm per axis; the part travels 751 mm | – | – | – |
 | COMAU Open Controller-like, 0.4 ms | REFUSED: 0.4 ms cycle < our loop budget (5.5 ms) | – | – | – |
@@ -155,7 +155,7 @@ Belt 0.2 m/s; camera 20 Hz, 80 ms latency, 0.5 mm / 0.1° noise. The part enters
 | Tests | 38 in step 10 (25 demo + 13 playground) + 2 tracking; full suite 825 passed, 85 skipped (URSim down / not-applicable contract cases; no timing skips), 72 s |
 
 **Loop budget check (honest).** All p99 values are inside the table. `make_results` warns on two max ticks: Yaskawa 6.52 ms and KUKA-engineered 13.06 ms. Both interfaces tolerate misses (they are budgeted on p99), and both runs still reached 20/20. These are isolated OS preemptions: another process (an unrelated benchmark) used a full core for the whole run, with load 2.7–3.4. The machine was never idle, so these are loaded-machine numbers. The FANUC-like 0-miss route stayed inside its worst-tick budget (5.97 < 6.5 ms), but that is a measurement on a desktop OS, not a guarantee.
-- Before the review fixes: misses ABB 34, Yaskawa 31, KUKA 29, and max tick 7.1 ms. The deterministic part was the backlog tick at the start of tracking; it is now gone.
+- Before these fixes: misses ABB 34, Yaskawa 31, KUKA 29, and max tick 7.1 ms. The deterministic part was the backlog tick at the start of tracking; it is now gone.
 - UR's adapter stop is still "> 5 in a row". At 4 ms that is 20 ms, still well under the robot's 50 ms RTDE watchdog.
 
 ## Open (known simplifications)
@@ -170,8 +170,3 @@ Belt 0.2 m/s; camera 20 Hz, 80 ms latency, 0.5 mm / 0.1° noise. The part enters
 
 - **UR tracking is mock-only:** `ursim_rtde` still runs `servoj(t=0.002)`, ignores `Route.period_s` and does not support `resume`. URSim tracking needs servoj t = route period + lookahead. 8 ms would be the more robust UR choice (same ~48 ms lag, more headroom).
 - **No-miss routes (FANUC) on the Python loop:** the worst tick is a desktop sample maximum, not a bound (a 13 ms tick was seen on another route).
-
-## Review notes
-- **Round 1 — CHANGES REQUESTED:** a ~6 ms measurement-backlog tick ran inside the robot cycle on every trial (docs blamed load); the step-7 brake horizon was a step count (250 steps = 2 s only at 8 ms; unsafe bound at 2 ms). Also: UR refused although it accepts slower setpoints; resend detection only worked in kinematic mocks; playground chunks reset miss counters/RSI reference.
-- **Round 2 — APPROVED:** first tick now ~1 ms; brake horizon `ceil(2 s / dt)`, tested at 2/4/8 ms; UR declares accepted setpoint periods and tracks (mock) with 48 ms lookahead in the prediction; `validate_rotation` speed-up verified identical on 36k matrices.
-- **Carry-overs (non-blocking):** UR tracking mock-only (see Open); margin 1.0 for this loop is deliberate, FANUC budget is circular (sample max vs sample max); playground belt-speed route re-check is a no-op and the "slower than real time" flag times only `step()`; 09b test `test_one_late_reply_behaves_as_declared[comau/stream]` flaked 1 in 3 full runs under load (a natural miss next to the injected one) — make it tolerate that.

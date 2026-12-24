@@ -115,7 +115,7 @@ Reused: `core.transforms` (Pose, `pose_interpolate`), `core.ur5e` (`fk`, `ik_clo
   conservative advancement: from a checked point with clearance c, the next check is due after an arc bound of
   c − margin/2, so clearance ≥ margin/2 everywhere). Checking only the setpoint was NOT enough: with a box straight
   ahead, braking (≈ v_tool·(1/kd + a/j) ≈ 30 mm at 0.2 m/s) reached −3.6 mm at 0.2 m/s and −25.9 mm at 0.4 m/s.
-  Now the clearance incl. braking is guaranteed ≥ 10 mm (margin/2); about 18–26 mm was observed for 0.1–0.4 m/s (box ahead, angled wall, review probes). Cheap path: skip
+  Now the clearance incl. braking is guaranteed ≥ 10 mm (margin/2); about 18–26 mm was observed for 0.1–0.4 m/s (box ahead, angled wall, extra probes). Cheap path: skip
   the scan when clearance − Σ rho_i · (braking-distance bound at the current speed) ≥ margin. Valid only for static,
   known obstacles; the moving part and the belt are not obstacles here.
 

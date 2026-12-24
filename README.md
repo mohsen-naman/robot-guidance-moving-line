@@ -11,14 +11,14 @@ Yaskawa, Comau, UR). Built in eleven milestones in Python and C++, simulated in 
 <p align="center">
   <img src="docs/media/hero_m10.webp" width="100%" alt="Simulated run: the guided UR5e finds and tracks a part on a moving belt and reaches the touch point">
 </p>
-<p align="center"><sub><b>Simulated</b> (Blender render of a simulated run): run 1 of 20, belt 0.2 m/s, camera 20 Hz and 80 ms late.
-The tool ends 0.92 mm from the touch point (tolerance 3 mm); worst of 20 runs 1.74 mm.</sub></p>
+<p align="center"><sub>Blender render of simulated run 1 of 20: belt 0.2 m/s, camera 20 Hz, 80 ms latency.
+Final tool error 0.92 mm (tolerance 3 mm); worst of 20: 1.74 mm.</sub></p>
 
 **New here? Start with the [user guide (GUIDE.md)](GUIDE.md): step-by-step commands from zero to the running demo.**
 
 ## Results at a glance
 
-All clips are Blender renders of this project's simulated joint angles and part poses; nothing is staged.
+All clips are rendered from this project's simulated joint angles and part poses (replay JSON from `sim/demo.py --json`).
 
 ### Tracking a moving part (step 7)
 
@@ -30,7 +30,7 @@ All clips are Blender renders of this project's simulated joint angles and part 
 
 <p align="center"><img src="docs/media/m07_braking_unchecked_vs_checked.webp" width="100%" alt="Simulated braking: setpoint-only check vs whole braking path checked"></p>
 
-<sub>Checking only the next setpoint, the brake ends 24.8 mm inside a box. Checking the whole braking path, it stops 20.5 mm clear.</sub>
+<sub>Belt 0.3 m/s, a box on the tool path. Checking only the next setpoint, the brake ends 24.8 mm inside the box (this run). Checking the whole braking path, it stops 20.5 mm clear.</sub>
 
 ### Motion planning (step 6)
 
@@ -38,11 +38,11 @@ All clips are Blender renders of this project's simulated joint angles and part 
 
 <sub>A straight move would cut 27 mm into the wall; the planner goes over it with ≥ 22.9 mm clearance.</sub>
 
-### One guidance layer, six interfaces (steps 9–10)
+### One guidance layer, every controller interface (steps 9–10)
 
-<p align="center"><img src="docs/media/brands_grid.webp" width="100%" alt="Simulated runs through six controller interface mocks"></p>
+<p align="center"><img src="docs/media/brands_grid.webp" width="100%" alt="The same simulated run through six controller interfaces"></p>
 
-<sub>Same part and code: final error 0.91–1.76 mm on every route; a KUKA RSI-like route with default limits is refused before any motion.</sub>
+<sub>Same part, same seed. FANUC-, ABB-, Yaskawa- and UR-like mocks end 0.91–1.76 mm from the touch point (one run; 20-run max 1.87 mm). KUKA RSI-like with default limits is refused before any motion; the COMAU-like 0.4 ms interface is refused too (not shown).</sub>
 
 <table>
   <tr>
@@ -64,7 +64,9 @@ All clips are Blender renders of this project's simulated joint angles and part 
 - Tested on **macOS** (arm64) with **Python 3.14.6**. Python >= 3.12 is required; CI runs 3.12 and 3.14 on
   Ubuntu; macOS is tested locally. If `python3` is older: `make setup PYTHON=python3.12`.
 - A C++17 compiler (`c++`) for the step-8 real-time loop. CMake comes from pip (the `cpp` extra).
-- Optional: Docker, to run URSim (Universal Robots' simulator) for the live UR tests of step 9.
+- Optional: Docker, to run URSim (Universal Robots' simulator) for the live UR tests of step 9:
+  `steps/09_cross_brand/ursim.sh start|power|status|stop` pulls Universal Robots' public image (not included here).
+  Without it the UR tests use a UR-like mock and the URSim tests skip.
 
 ## Quickstart
 
@@ -112,19 +114,14 @@ make help           # list all targets
 | `tests/` | pytest suites |
 | `steps/NN_*/` | one folder per step: `README.md`, `LEARN.md`, `make_results.py`, `results/` |
 | `tools/` | the reproduce checker and its expected numbers |
-
-## Web page
-
-The project web page (videos, plots, results) is published separately. Link: coming soon.
+| `docs/media/` | the clips and plots shown in this README |
+| `GUIDE.md` | step-by-step user guide, from zero to the running demo |
+| `ROLE_MAP.md` | the engineering areas of the project and the steps that cover each |
+| `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` | how to contribute and report issues |
 
 ## Contributing and security
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and [SECURITY.md](SECURITY.md).
-
-## Optional parts
-
-- **URSim** (step 9): `steps/09_cross_brand/ursim.sh start|power|status|stop` pulls and runs Universal Robots'
-  public Docker image. Not included here; without it the UR tests use a UR-like mock and the URSim tests skip.
 
 ## Disclaimer
 

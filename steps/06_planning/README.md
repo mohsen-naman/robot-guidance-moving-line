@@ -1,6 +1,6 @@
 # Step 06 — Planning
 
-**Status:** done — 341 tests pass (38 new), independent review APPROVED (round 1) + post-approval safety check CONFIRMED.
+**Status:** done.
 
 This step shows how to keep corrected paths away from fixtures, the part, the floor and the robot itself. I use simple
 collision shapes, a margin-bounded segment check and a deterministic RRT-Connect (ROLE_MAP row 5).
@@ -73,7 +73,7 @@ Collision checking with simple shapes, RRT-Connect in joint space, shortcutting,
   - Planning in Cartesian space: IK branches and joint limits get messy.
 
 ## Results
-Saved in `results/`: `pytest_6a.txt`, `pytest_6b.txt`, `pytest_6c.txt`, `pytest_all.txt`, `numbers.txt`, `capsules_vs_meshes.png`, `park_to_seam_mujoco.png`.
+Saved in `results/`: `pytest_all.txt`, `numbers.txt`, `capsules_vs_meshes.png`, `park_to_seam_mujoco.png`.
 
 | Metric | Value | Notes |
 |---|---|---|
@@ -102,7 +102,7 @@ Saved in `results/`: `pytest_6a.txt`, `pytest_6b.txt`, `pytest_6c.txt`, `pytest_
 - **The random benchmark first gave 80 %.** All 10 failures had start and goal on opposite sides of the floor band
   (upper arm pointing down, q2 ≈ π/2). With ±2π limits and no wrap, those pairs have no path. They now run as a
   separate, labelled experiment.
-- **Review: the tool/part exemption applied on every move**, so a transfer could push the tool 3–7 cm into the part.
+- **The tool/part exemption applied on every move**, so a transfer could push the tool 3–7 cm into the part.
   Now it applies only to the process path (`process=True`), with a test.
 - The first `segment_free` scanned linearly. Long blocked shortcut candidates cost the full scan, so shortcutting took
   longer than planning. A coarse-to-fine order fixed it.
@@ -122,8 +122,3 @@ Saved in `results/`: `pytest_6a.txt`, `pytest_6b.txt`, `pytest_6c.txt`, `pytest_
 - Python planning (~50 ms median, 0.5 s worst here) happens once per cycle, outside the control loop.
 - The "no path exists" explanation for the unrestricted-q2 failures is a heuristic label plus the floor argument
   (upper arm pointing down always hits the floor; ±2π limits do not wrap). It is not a formal proof.
-
-## Review notes
-- **Round 1 — APPROVED**, all numbers reproduced. Edge-sampling bound is a true upper bound (≥ margin/2 real clearance, also for self-collision); executed motion = checked motion for synchronised `line()` moves.
-- **Post-approval safety fixes (7364db8), CONFIRMED by independent review:** tool–part contact only on the seam (`process=True`), transfers can't push the tool into the part; base/upper-arm skip narrowed to the shoulder housing (constant distance) so floorless mounts are covered; `plan_motion` checks joint limits and rejects empty paths.
-- **Carry to step 7/10:** (1) on the seam the whole tool is excused vs the part, so a joint-space dip between seam points could gouge the part unseen — check tool-tip depth on seam segments or use Cartesian seam moves; (2) `retarget()` / blending leave the checked line — re-check setpoints.

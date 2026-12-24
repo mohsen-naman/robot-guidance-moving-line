@@ -1,6 +1,6 @@
 # Step 04 — Static guidance
 
-**Status:** done — 254 tests pass (24 new), independent review APPROVED (round 2).
+**Status:** done.
 
 This step shows how to make a taught robot path follow a part that lands differently each cycle: camera → calibrated mount → part pose → corrected waypoints, and refuse unsafe paths before sending them (ROLE_MAP row 3).
 
@@ -32,7 +32,7 @@ Random part pose, camera measurement, shift a taught path (user frame), check re
   - Correcting is then a single product, `T_base_part @ T_part_tool_k`, and the frame checker guarantees the order.
   - The offset view `D = T_base_part @ T_base_partref⁻¹` (a `T_base_base`, applied on the left) is provided too, for explaining and for brand interfaces that take a user-frame shift. A test proves both views equal.
 - **The reference pose and the measured pose are both the frame `"part"`**: one rigid frame, two placements. This makes `T_base_part @ T_base_partref.inv()` a well-formed `T_base_base`, while `T_base_tool @ D` raises.
-- **`dh`, `joint_limits`, `T_flange_tool` are required keyword arguments.** This answers the step-2 review: a silent DH or limits default is a silent mm error, and a silent TCP default is a 10 cm error.
+- **`dh`, `joint_limits`, `T_flange_tool` are required keyword arguments.** A silent DH or limits default is a silent mm error, and a silent TCP default is a 10 cm error.
   The sim values live once, on `sim/scene.py` (`scene.dh`, `scene.joint_limits`), and a test pins them to the Menagerie XML.
 - **Chained IK** (`ik_closest` seeded with the previous waypoint's joints) keeps the path on one branch.
   - A max joint step of 60° **between consecutive waypoints** catches branch flips.
@@ -58,7 +58,7 @@ Random part pose, camera measurement, shift a taught path (user frame), check re
   - Numeric IK: the analytic IK from step 2 is exact and gives every branch.
 
 ## Results
-Saved in `results/`: `pytest_4a.txt`, `pytest_4b.txt`, `pytest_all.txt`, `numbers.txt`, `error_split.png`, `corrected_path_mujoco.png`.
+Saved in `results/`: `pytest_all.txt`, `numbers.txt`, `error_split.png`, `corrected_path_mujoco.png`.
 Setup:
 - X_cal from step 3 (15 views, 45°): 0.77 mm / 0.070° from the truth.
 - Camera noise: 0.5 mm / 0.1° per axis.
@@ -89,7 +89,7 @@ Setup:
 - **Seed matters.** Seeding the measurement-pose IK from step 3's `Q_HOME` gave a shoulder at −205° (an odd but valid branch). The classic UR home `[-180, -90, 90, -90, -90, 0]°` gives an elbow-up, wrist-down pose.
 - **Results-script bug, caught by the numbers.** Swapping in the "true X" path for one variant reassigned the loop variable. The next variants silently used the wrong path, and calib-only jumped from 0.28 to 0.77 mm. Fixed with a local variable.
   The lesson: when a split does not add up, suspect the bookkeeping before the physics.
-- **Review round 1: the B "calib only" 0.28 mm was mostly reference-shot noise.** It was counted in two columns. With each source switched on alone: calibration 0.088 mm, reference-shot noise 0.27 mm (constant).
+- **The B "calib only" 0.28 mm was mostly reference-shot noise.** It was counted in two columns. With each source switched on alone: calibration 0.088 mm, reference-shot noise 0.27 mm (constant).
   The engineering action differs: more teach shots, not a recalibration.
 - **The hand-eye error does not fully cancel with a camera-taught reference.** What is left is about |E| × |part motion| (0.7 mm for a 3.6 cm / 10° move with a 2 mm / 0.3° X error). The test asserts a ≥ 4× reduction, not zero.
 
@@ -98,7 +98,3 @@ Setup:
 - Motion between waypoints is not checked (a seam can cross a singularity between two passing endpoints): steps 5–6.
 - `ik_closest`-only: a pose whose closest branch violates a limit is rejected even if another valid branch exists (conservative).
 - The transfer move from `q_current` to the approach is not planned or collision-checked (steps 5–6).
-
-## Review notes
-- **Round 1 — CHANGES REQUESTED (docs/numbers):** the camera-taught "calibration share 0.28 mm" was mostly reference-shot noise (counted in two variants). Separated: calibration-only 0.088 mm (≈7× cancellation vs 0.63 mm CAD), reference-shot noise a constant 0.27 mm → fix is more teach shots, not recalibration. Also added `transfer_step` (+ optional `max_transfer_step`), `max_offset` plausibility clamp (8 cm / 20°, before IK), LEARN corrections.
-- **Round 2 — APPROVED.** Results reproducible (no diff on re-run). Notes: camera-reference "cycle noise only" row equals the CAD row by construction; 8 cm / 20° is a per-line setting, not universal; `GuidanceResult` has 4 fields — step 10 must unpack 4 or use names.

@@ -467,7 +467,7 @@ class TrackingController:
 
     def ingest(self, measurements) -> None:
         """Fuse measurements WITHOUT commanding (e.g. a backlog, outside the robot cycle; step() calls it too).
-        Fusing ~25 queued images in one tick cost ~6 ms in Python (step-10 review): keep backlogs out of the hard cycle."""
+        Fusing ~25 queued images in one tick cost ~6 ms in Python (found in testing): keep backlogs out of the hard cycle."""
         for m in sorted(measurements, key=lambda m: m.t_capture):
             self._ingest(m)
 

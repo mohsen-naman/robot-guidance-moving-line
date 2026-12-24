@@ -30,9 +30,9 @@ All commands run from the repository folder unless a step says otherwise.
 
   You should see `Python 3.12.x` or higher (it was tested with 3.14). If it is older, install a newer Python
   (the installer from python.org, or `brew install python@3.12` on macOS), then use `make setup PYTHON=python3.12`
-  in step 2 instead of `make setup`.
+  in section 2 instead of `make setup`.
 - **About 1 GB of free disk space:** a clone is about 110 MB (50 MB of files plus the git history), the Python environment about 550 MB.
-- **A display** for the live viewer (step 4). Everything else also works over SSH without a display.
+- **A display** for the live viewer (section 4). Everything else also works over SSH without a display.
 
 ## 1. Get the code
 
@@ -92,8 +92,8 @@ and at the end a line like:
 ```
 
 The numbers can differ slightly; what matters is that nothing says `failed`. The *skipped* tests need URSim
-(step 8 below) or are not relevant for one robot type. The *deselected* tests are the real-time tests: they
-run separately (step 6).
+(section 8) or are not relevant for one robot type. The *deselected* tests are the real-time tests: they
+run separately (section 6).
 
 ## 4. Watch it: the playground
 
@@ -215,9 +215,6 @@ It prints a note first, then runs these tests (about a minute). On a busy machin
 a late answer counts as a missed cycle and the simulated robot stops. That is not a bug in the project.
 
 ## 7. Explore
-
-The project web page (videos, plots, results) is published separately: its link is in the
-"Web page" section of `README.md`.
 
 Each step has its own folder in `steps/`, with a `README.md` (what was built, design choices, results) and a
 `LEARN.md` (the idea in plain language, the math, the key lines of code). A good reading order is the numbering:

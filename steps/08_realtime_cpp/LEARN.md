@@ -1,4 +1,4 @@
-# Step 08 — Real-time C++: what I built and why
+# Step 08 — Real-time C++: what you need to know
 
 ## 1. The idea in plain words
 - A robot controller asks for a new target every few milliseconds (8 ms here, 2–4 ms on many robots). If you answer late, the robot stops with a fault.

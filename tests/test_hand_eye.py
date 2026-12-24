@@ -160,7 +160,7 @@ def test_planned_views_see_target_at_distance():
         assert np.allclose(T_ct.t[:2], 0.0, atol=1e-9)  # target on the optical axis
 
 
-# --- review round 1: near-180 deg pairs, thresholds, held-out check, planning nominal --
+# --- near-180 deg pairs, thresholds, held-out check, planning nominal --------------
 
 def _near_pi_stations(angle_deg, seed, noise=1.0):
     """5 stations; the last is rotated `angle_deg` about a generic axis from the first."""

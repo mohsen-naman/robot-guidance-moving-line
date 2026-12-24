@@ -30,7 +30,7 @@ with the step-6 fixture wall checked: stopped at t = 4.344 s, part at y = 0.569 
 without obstacles: stopped at t = 5.208 s, part at y = 0.742 m: feedforward joint speed above limit (part too fast here / near a singularity); final max |qd| = 5.5e-19 rad/s (jerk-limited brake)
 
 == Joint-limit stop: joint-1 upper limit set to its value at t = 2 s (joint 1 at ~0.45 rad/s) ==
-stopped at t = 1.880 s: joint limit ahead: braking from the next setpoint would cross a joint limit; max q1 over the run incl. braking = limit -1.928 mrad (before the review fix: +52 mrad)
+stopped at t = 1.880 s: joint limit ahead: braking from the next setpoint would cross a joint limit; max q1 over the run incl. braking = limit -1.928 mrad (setpoint-only check: +52 mrad)
 compute while within the worst-case braking distance (0.64 rad) of a limit, so the brake is simulated every tick: mean 0.57 ms, p99 1.42 ms, max 1.43 ms
 
 == Braking path collision-checked (every accepted setpoint's whole brake; margin 20 mm, guarantee >= margin/2 = 10 mm) ==
@@ -42,4 +42,4 @@ angled fixture wall  belt 0.1 m/s: no stop in 8 s, min clearance over the run in
 angled fixture wall  belt 0.2 m/s: stop at 4.344 s (collision ahead), min clearance over the run incl. braking  20.3 mm; compute mean 1.54 / p99 2.13 / max 2.33 ms
 angled fixture wall  belt 0.3 m/s: stop at 2.872 s (collision ahead), min clearance over the run incl. braking  20.6 mm; compute mean 1.88 / p99 2.75 / max 2.89 ms
 angled fixture wall  belt 0.4 m/s: stop at 2.128 s (collision ahead), min clearance over the run incl. braking  20.4 mm; compute mean 2.28 / p99 3.51 / max 3.72 ms
-Before round 3 (setpoints only, brake unchecked), box ahead: +10.4 / -3.6 / -15.8 / -25.9 mm at 0.1 / 0.2 / 0.3 / 0.4 m/s (reviewer's repro).
+Setpoint-only check (brake unchecked), box ahead: +10.4 / -3.6 / -15.8 / -25.9 mm at 0.1 / 0.2 / 0.3 / 0.4 m/s.

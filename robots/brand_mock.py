@@ -28,14 +28,13 @@ KUKA
    - profile "default": each component clamped to +-5 mm / +-5 deg, a total
      translation beyond 6 mm stops (S-3p, RSI 3.2 manual copy, example values);
    - profile "engineered" [A]: widened to +-1000 mm / +-30 deg (stop > 1000 mm).
-     This is the K2-ABS-like design of an earlier study of mine (not published
-     here): absolute targets streamed as offsets from the START pose, so the
-     correction grows to the full belt travel (600 mm here). That study FLAGGED
-     this as not validated and not shown to be configurable on a real KUKA. It
-     is here to show the limit, not as a proposal.
-     That study's validated-in-sim alternative is K2-WIDE [A]: a programmed path at
-     nominal line speed + a +-100 mm correction that only absorbs the speed
-     mismatch (~20-60 mm p95). That is the hybrid route, not implemented here.
+     Absolute targets are streamed as offsets from the START pose, so the
+     correction grows to the full belt travel (600 mm here). Not validated and
+     not shown to be configurable on a real KUKA. It is here to show the
+     limit, not as a proposal.
+     The usual alternative is the hybrid route [A] (not implemented here): a
+     programmed path at nominal line speed + a small correction (e.g. +-100 mm)
+     that only absorbs the speed mismatch.
      Either way: risk assessment, the vendor safety layer stays active. Our own
      tracking side has only the step-7 IK goal-jump check, no travel envelope.
    OUR INTERPRETATIONS [A]: the total limit = Euclidean length of the CLAMPED
@@ -56,7 +55,7 @@ RSI_PERIOD = 0.004   # s, KUKA RSI IPO_FAST (S-3p)
 # Correction limits = parameters of the configured RSI object, per profile (see the module docstring).
 RSI_PROFILES = {
     "default": dict(mm=5.0, deg=5.0, total_mm=6.0),           # S-3p, RSI 3.2 manual copy
-    "engineered": dict(mm=1000.0, deg=30.0, total_mm=1000.0),  # [A] K2-ABS-like: covers the full 600 mm travel
+    "engineered": dict(mm=1000.0, deg=30.0, total_mm=1000.0),  # [A] covers the full 600 mm travel
 }
 
 
@@ -211,8 +210,8 @@ class KUKARSILikeRobot(StreamingMockRobot):
             has_controller_timestamp=True,
             source=KUKA_SOURCE + "; S-3p: RSI 3.2 manual copy (4 ms; ±5 mm/5°, 6 mm as configured object "
                                  "parameters); [A] RSI as the candidate" + ("" if limits == "default" else
-                                 "; [A] engineered = the K2-ABS case of an earlier (unpublished) study "
-                                 "(not validated, not shown configurable on KUKA)"),
+                                 "; [A] engineered = offsets from the start pose up to the full travel "
+                                 "(not validated, not shown configurable on a real KUKA)"),
             moving_line="candidate [A]: RSI-like corrections, not a validated moving-line route", moving_line_status="candidate")
 
     def _stream(self, policy, n_cycles: int, resume: bool = False):

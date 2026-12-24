@@ -117,7 +117,7 @@ lg_lim = simulate(TrackingController(cfg, q0), conv,
                   DelayedCamera(X_TRUE, period=PERIOD, latency=LATENCY, rng=np.random.default_rng(0)), 3.0)
 i = lg_lim.status.index("stopped")
 lines.append(f"stopped at t = {lg_lim.t[i]:.3f} s: {lg_lim.reason}; max q1 over the run incl. braking = limit "
-             f"{(lg_lim.q[:, 0].max() - lim[0, 1]) * 1e3:+.3f} mrad (before the review fix: +52 mrad)")
+             f"{(lg_lim.q[:, 0].max() - lim[0, 1]) * 1e3:+.3f} mrad (setpoint-only check: +52 mrad)")
 cl = lg_lim.compute[np.array(lg_lim.status) == "tracking"] * 1e3
 lines.append(f"compute while within the worst-case braking distance (0.64 rad) of a limit, so the brake is simulated "
              f"every tick: mean {cl.mean():.2f} ms, p99 {np.percentile(cl, 99):.2f} ms, max {cl.max():.2f} ms")
@@ -126,7 +126,7 @@ lines += ["", "== Braking path collision-checked (every accepted setpoint's whol
           "guarantee >= margin/2 = 10 mm) =="]
 from core.transforms import Pose  # noqa: E402
 from planning.collision import Box  # noqa: E402
-P_AHEAD = (demo_conveyor(0.2).T_base_part(1.5) @ T_PART_TOOL).t  # a 4 cm box ON the tool path (review round 2)
+P_AHEAD = (demo_conveyor(0.2).T_base_part(1.5) @ T_PART_TOOL).t  # a 4 cm box ON the tool path
 CM_AHEAD = CollisionModel(DH, [Box("ahead", Pose(np.eye(3), P_AHEAD, "base", "box"), np.full(3, 0.02))],
                           margin=0.02, T_flange_tool=T_FLANGE_TOOL)
 for tag, cm_ in (("box straight ahead", CM_AHEAD), ("angled fixture wall", CM)):
@@ -138,8 +138,8 @@ for tag, cm_ in (("box straight ahead", CM_AHEAD), ("angled fixture wall", CM)):
                 if lg.reason else "no stop in 8 s")
         lines.append(f"{tag:20s} belt {v} m/s: {stop}, min clearance over the run incl. braking {clear * 1e3:5.1f} mm; "
                      f"compute mean {ct.mean():.2f} / p99 {np.percentile(ct, 99):.2f} / max {ct.max():.2f} ms")
-lines.append("Before round 3 (setpoints only, brake unchecked), box ahead: +10.4 / -3.6 / -15.8 / -25.9 mm at "
-             "0.1 / 0.2 / 0.3 / 0.4 m/s (reviewer's repro).")
+lines.append("Setpoint-only check (brake unchecked), box ahead: +10.4 / -3.6 / -15.8 / -25.9 mm at "
+             "0.1 / 0.2 / 0.3 / 0.4 m/s.")
 
 # --- plot ------------------------------------------------------------------------------
 COL = {"a": "#257de0", "b": "#f47230", "c": "#00b894", "b_ff": "#f2a600"}

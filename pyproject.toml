@@ -29,6 +29,10 @@ crosscheck = ["opencv-python-headless>=4.8", "ruckig>=0.12"]
 # Build tool for the C++ part (cpp/, step 8); a C++17 compiler is also needed.
 cpp = ["cmake>=3.20"]
 
+[project.urls]
+Repository = "https://github.com/mohsen-naman/robot-guidance-moving-line"
+Issues = "https://github.com/mohsen-naman/robot-guidance-moving-line/issues"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

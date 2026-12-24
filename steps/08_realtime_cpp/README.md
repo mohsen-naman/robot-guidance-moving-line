@@ -1,6 +1,6 @@
 # Step 08 — Real-time C++
 
-**Status:** done — 392 tests pass, independent review APPROVED (round 1) + post-approval check.
+**Status:** done.
 
 This step shows how to write a deterministic control loop in C++: it does no allocation, takes no locks and does no I/O in the cycle, receives vision data through a lock-free handover, schedules each cycle by absolute time, and I can measure its jitter and prove it matches the reference implementation.
 
@@ -43,7 +43,7 @@ Port the control loop. No allocation, locks or I/O in the loop; a lock-free hand
 - **macOS real-time knob:** `rt_loop ... rt` puts the control thread on the Mach time-constraint policy. On Linux the same flag asks for SCHED_FIFO plus `mlockall`.
 
 ## Results
-Saved in `results/`: `numbers.txt`, `jitter_histogram.png`, `pytest_8.txt`, `pytest_all.txt`, `cpp_unit_tests.txt`, the replay files and the C++ outputs, and the loop CSVs.
+Saved in `results/`: `numbers.txt`, `jitter_histogram.png`, `pytest_all.txt`, `cpp_unit_tests.txt`, the replay files and the C++ outputs, and the loop CSVs.
 
 | Metric | Value | Notes |
 |---|---|---|
@@ -73,8 +73,3 @@ These are one machine's numbers (single 10 s runs). Quote the RT-policy worst-ca
 - No clock-offset estimation between the vision and robot clocks (as in step 7). A prediction to before the filter time stops the loop (`ClockOffset`).
 - Measurement cap: `rt_loop` pops at most 16 measurements per tick and leaves the rest in the ring for the next tick. It defers them and does not drop them. If a caller passes `Tracker::step` more than 16 at once, the tracker keeps the newest 16 and counts the rest (`dropped_measurements()`).
 - macOS has no `mlockall` or core isolation, and gives no hard bound on the worst case. The Linux path (SCHED_FIFO + mlockall) is written but untested here.
-
-## Review notes
-- **Round 1 — APPROVED**, no blocking issues. Verified independently: Eigen 3.4.0 SHA-256 + licences, replay reads only raw inputs (C++ = Python to 4.5e-13), 0 allocations incl. stop/brake paths (counter + Eigen no-malloc), SPSC orders/wrap/padding, steady_clock absolute-time loop. Independent RT rerun: worst wake-up 126 µs (claim was 16 µs) → docs now say "tens to ~100 µs".
-- **Post-approval fixes (89bf6b4), checked:** overrun skips to the next grid time (no burst of stale setpoints), misses counted in-loop, watchdog brakes after 3 in a row; camera-dropout + burst replays (VisionLost, sort path) match Python ≤ 2.1e-13; newest 16 measurements kept, drops counted; docs on PREEMPT_RT / SCHED_FIFO / mlockall / isolcpus and robot-owned clock.
-- **Notes:** stall hook not compile-gated (wording fixed; `#ifdef RT_TEST_HOOKS` would be stricter); exact m ≥ 2-period-late tie skips one tick that could start on time (safe). Collision checks stay in Python; no vision/robot clock-offset estimate.

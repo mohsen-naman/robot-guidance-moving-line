@@ -100,8 +100,8 @@ def test_ur_tracks_at_a_slower_servoj_period_with_lookahead():
 
 @pytest.mark.wallclock
 def test_chunks_resume_the_stream_so_the_miss_count_and_rsi_reference_persist():
-    """The viewer pulls 33 ms chunks; they must be ONE stream for the robot (review: the in-a-row count and
-    the RSI reference were reset every chunk)."""
+    """The viewer pulls 33 ms chunks; they must be ONE stream for the robot (found in testing: the in-a-row count
+    and the RSI reference were reset every chunk)."""
     import time
     from robots.factory import make_robot
 

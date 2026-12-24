@@ -94,14 +94,13 @@ select_route(caps, need, travel_m) → Route(ok, route, reason, warning)   reads
   - COMAU's pose convention is an **assumption** (Z-Y-Z, not verified), and the Open Controller details are [A];
   - robot time is simulated, except in `realtime=True` runs;
   - no vendor safety layer (DCS, SafeMove). In production those are the final authority. The RSI correction limits are *configured* parameters of the RSI object: we model a default profile (±5 mm / 5° per axis, stop beyond 6 mm, S-3p) and an engineered one (±1000 mm / 30° [A]).
-- **What an earlier study of mine showed (not published here), and what our engineered profile is:**
-  - Our engineered profile (±1000 mm [A]) is the study's **K2-ABS** case. We stream "target − start pose", so the correction grows to the full 600 mm of travel. The study **flagged this as not validated, and not shown to be configurable on a real KUKA**. It is here to show why a correction interface fails a moving line, not as a proposal.
-  - The study's validated-in-sim result (FAIL → PASS) was **K2-WIDE** [A]: a programmed path at nominal line speed, plus an RSI correction widened to ±100 mm. That correction only absorbs the speed mismatch, about 20–60 mm p95. This is a form of the hybrid route below; we did not implement it.
-  - Both need a risk assessment, and the vendor safety layer stays active.
+- **What our engineered profile is:**
+  - The engineered profile (±1000 mm [A]) streams "target − start pose", so the correction grows to the full 600 mm of travel. It is **not validated and not shown to be configurable on a real KUKA**; it is here to show why a correction interface fails a moving line, not as a proposal.
+  - It needs a risk assessment, and the vendor safety layer stays active.
   - Our tracking side has **no travel envelope**. Step 7 has only an IK goal-jump check; the offset-plausibility clamp exists only in step-4 static guidance. Adding one is open work.
 - **Hybrid route [A] (not implemented):** the usual way to use small-correction interfaces on moving lines. The big motion comes from the controller, and RSI or streaming adds only the small correction on top, inside a small clamp. Two versions:
   - **with an encoder:** the controller's own conveyor-tracking option follows the belt;
-  - **without an encoder (the study's K2-WIDE):** a programmed path at nominal line speed; the correction (±100 mm) absorbs the speed mismatch and the vision error.
+  - **without an encoder:** a programmed path at nominal line speed; a wider correction (e.g. ±100 mm) absorbs the speed mismatch and the vision error.
 
 **What this looks like on a real line (adding a new brand).**
 - A customer line uses a robot brand the guidance system does not support yet.
@@ -125,7 +124,7 @@ select_route(caps, need, travel_m) → Route(ok, route, reason, warning)   reads
    - With one definition, a generic watchdog or report can compare brands. Before, the same field counted different things.
 3. **Why refuse moving-line tracking on an interface that streams at 4 ms?**
    - Streaming is necessary but not enough. RSI-style corrections are clamped by the configured object limits (typically ±5 mm per axis, and the robot stops beyond 6 mm).
-   - A part on a 0.2 m/s belt moves 600 mm in 3 s. You need absolute targets (what FANUC, ABB and UR stream), or the hybrid route: the big motion from the controller (conveyor tracking with an encoder, or a programmed nominal-speed path as in the study's K2-WIDE, ±100 mm), plus small corrections on top. Widening the limits to the full travel (K2-ABS, ±1000 mm) was not validated.
+   - A part on a 0.2 m/s belt moves 600 mm in 3 s. You need absolute targets (what FANUC, ABB and UR stream), or the hybrid route: the big motion from the controller (conveyor tracking with an encoder, or a programmed nominal-speed path with a ±100 mm correction), plus small corrections on top. Widening the limits to the full travel (±1000 mm) is not validated.
    - `select_route` checks it before anything moves, and returns the reason. It also refuses a robot clock faster than 1.5 × our loop budget.
 4. **How do you handle a brand whose rotation convention you can't verify?**
    - Implement the most likely one as an explicit assumption, with a loud docstring and a test that pins one non-degenerate pose. The pose must be one where the candidate conventions give different matrices: our first COMAU pin, with e3 = 0, could not tell Z-Y-Z from Z-Y-X.

@@ -1,6 +1,6 @@
 # Step 05 — Trajectories
 
-**Status:** done — 303 tests pass (49 new), independent review APPROVED (round 2).
+**Status:** done.
 
 This step shows how to turn checked joint waypoints into smooth, limit-safe, synchronised motion at the controller rate, and re-plan from a moving state when the target changes (ROLE_MAP row 4).
 
@@ -43,13 +43,13 @@ Trapezoidal, S-curve (jerk-limited), multi-joint sync, online re-targeting from 
 - **Stop at every waypoint** in `waypoints` (no blending): exact and simple, but slower than a blended path. Blending and Cartesian linear seams are out of scope.
   - Joint position limits need no extra check here: rest-to-rest straight lines between in-limit waypoints stay inside the (convex) joint box.
 - **Endpoint exact by construction:** `sample(t ≥ T)` returns `p_end` at rest, and `sample_fixed_rate` samples up to `ceil(T/dt)·dt`.
-- **Limits are configuration** (`UR5E_LIMITS`): 50 % of the UR5e datasheet speed, which is 180 °/s on all six joints (ur_description `joint_limits.yaml`: π rad/s), so 90 °/s everywhere; a = 4 (arm) / 8 (wrists) rad/s², j = 40 / 80 rad/s³. The 180/180/180/360/360/360 °/s split is the UR3e (the round-1 review caught this mix-up).
+- **Limits are configuration** (`UR5E_LIMITS`): 50 % of the UR5e datasheet speed, which is 180 °/s on all six joints (ur_description `joint_limits.yaml`: π rad/s), so 90 °/s everywhere; a = 4 (arm) / 8 (wrists) rad/s², j = 40 / 80 rad/s³. The 180/180/180/360/360/360 °/s split is the UR3e (an early mix-up, now tested).
 - **Rejected alternatives:**
   - Polynomial (quintic) segments: smooth, but not limit-tight, so they are never time-optimal.
   - Re-implementing Ruckig: too big for the gain; used as an optional test oracle instead.
 
 ## Results
-Saved in `results/`: `pytest_5a.txt`, `pytest_5b.txt`, `pytest_5c.txt`, `pytest_all.txt`, `numbers.txt`, `profiles_trap_vs_scurve.png`, `retarget.png`, `step4_path_joints.png`, `step4_path_mujoco.png`.
+Saved in `results/`: `pytest_all.txt`, `numbers.txt`, `profiles_trap_vs_scurve.png`, `retarget.png`, `step4_path_joints.png`, `step4_path_mujoco.png`.
 
 | Metric | Value | Notes |
 |---|---|---|
@@ -70,7 +70,7 @@ Saved in `results/`: `pytest_5a.txt`, `pytest_5b.txt`, `pytest_5c.txt`, `pytest_
 ![step-4 path in MuJoCo](results/step4_path_mujoco.png)
 
 ## Pitfalls hit
-- **UR3e speeds used for the UR5e (review round 1).** The first version had 360 °/s wrists, so the wrists ran at 100 % of the real UR5e maximum, and the test compared the constant with itself. Now the test holds the cited datasheet values. Side effect: the limit ratios are no longer equal on all joints, so the synced line is sometimes slower than the slowest joint (66 % equal, max +8.7 %), and some Ruckig phase-sync cases fall back to time sync (the test now handles both).
+- **UR3e speeds used for the UR5e.** The first version had 360 °/s wrists, so the wrists ran at 100 % of the real UR5e maximum, and the test compared the constant with itself. Now the test holds the cited datasheet values. Side effect: the limit ratios are no longer equal on all joints, so the synced line is sometimes slower than the slowest joint (66 % equal, max +8.7 %), and some Ruckig phase-sync cases fall back to time sync (the test now handles both).
 - **Boundary samples of a chain** carry ~1e-16 rad/s velocity (float integration). Tests compare to 1e-12, not `== 0`.
 - **Ruckig's default is time sync, not phase sync.** Our straight line equals Ruckig with `Synchronization.Phase`. Default Ruckig can be faster, because its path need not be straight.
 - No GIF: `imageio` is not installed (no new system packages), so a 6-frame MuJoCo strip instead.
@@ -81,8 +81,3 @@ Saved in `results/`: `pytest_5a.txt`, `pytest_5b.txt`, `pytest_5c.txt`, `pytest_
 - Re-target: trapezoid only, start acceleration ignored. From a moving S-curve that is a q̈ step of up to 2·a_max (over one 8 ms cycle up to 25× j_max on the base joint, ~22× on wrist 2), and infinite jerk at every later switch. **Step 7 hand-off:** re-plan every cycle with Ruckig from (q, q̇, q̈), or rate-limit the commanded acceleration.
 - Kinematic limits only; no torque, payload or dynamics model. The transfer move is not collision-checked (step 6).
 - Planning in Python (0.67 ms mean, 0.80 ms max here) is fine in sim at 8 ms, but Python is not hard real-time (GC pauses). A 2 ms / 4 ms (KUKA RSI) loop needs a measured worst-case budget: C++ with no allocation (step 8).
-
-## Review notes
-- **Round 1 — CHANGES REQUESTED:** UR5e speed limits used UR3e numbers (wrists 360°/s; UR5e is 180°/s on all joints), and the test compared the constant with itself. Fixed + cited test; the "synced = slowest joint" claim was rechecked (now 66 %, ≤ +8.7 %). Also: re-target jerk spike quantified, sampling end exact, overspeed assert, planning time p99/max, LEARN fixes.
-- **Round 2 — APPROVED.** Ruckig cross-check still meaningful (ours = Ruckig 1-D on the line in 300/300). Our re-target equals Ruckig at infinite jerk (0.779 s); the gap to 0.862 s is only the jerk limit. Post-approval doc-only commit 12f381c (jerk-spike attribution, infinite-jerk note, 1-D line test), checked again after approval.
-- **Carry to step 7:** re-target ignores acceleration → up to 25× jerk-limit spike per re-plan; use Ruckig with (q, q̇, q̈) or an acceleration rate limit. Python planning ~0.7 ms, not hard real-time.

@@ -6,6 +6,7 @@ compares them to 1e-9, checks "no allocation in the loop" and the SPSC ring unde
 ThreadSanitizer (including that TSan DOES flag a ring with the wrong memory orders).
 """
 
+import importlib.util
 import re
 import shutil
 import subprocess
@@ -30,10 +31,11 @@ def _tool(name):
 
 @pytest.fixture(scope="module")
 def build():
-    cmake, cxx = _tool("cmake"), _tool("c++")
-    if cmake is None or cxx is None:
+    # `python -m cmake` (as in the Makefile): the pip cmake's console script breaks when the venv path has a space.
+    cmake, cxx = [sys.executable, "-m", "cmake"], _tool("c++")
+    if importlib.util.find_spec("cmake") is None or cxx is None:
         pytest.skip("C++ build tools missing: `pip install cmake` in the venv and a C++17 compiler (c++) on PATH")
-    for cmd in ([cmake, "-S", str(CPP), "-B", str(BUILD)], [cmake, "--build", str(BUILD), "-j"]):
+    for cmd in ([*cmake, "-S", str(CPP), "-B", str(BUILD)], [*cmake, "--build", str(BUILD), "-j"]):
         r = subprocess.run(cmd, capture_output=True, text=True)
         assert r.returncode == 0, r.stdout + r.stderr
     return BUILD

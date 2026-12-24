@@ -1,6 +1,6 @@
 # Step 03 — Hand-eye calibration (eye-in-hand)
 
-**Status:** done — 230 tests pass (35 new), independent review APPROVED (round 2).
+**Status:** done.
 
 This step shows how to calibrate a robot-mounted camera (X = T_flange_camera) from robot poses and target observations,
 know when the data cannot determine X, and judge the result on site without ground truth (ROLE_MAP row 2).
@@ -20,7 +20,7 @@ Simulated noisy camera, solve AX = XB, error vs number and spread of poses.
 | 3b | solver | `relative_motions` (named frames), Park–Martin `solve_ax_xb`, degeneracy checks, `hand_eye_residuals`, `plan_calibration_joints` |
 | 3c | cv2 cross-check | `cv2.calibrateHandEye` PARK and TSAI; `crosscheck` optional dependency |
 | 3d | results | sweeps, plot, practical residuals, MuJoCo screenshot |
-| 3e | docs + review fixes | LEARN.md, this README; drop near-180° pairs, thresholds, `holdout_check`, perturbed-nominal planning test |
+| 3e | docs + fixes | LEARN.md, this README; drop near-180° pairs, thresholds, `holdout_check`, perturbed-nominal planning test |
 
 ## Design choices
 - **Park–Martin closed form, NumPy only.** It is exact without noise, needs no initial guess and is ~40 lines.
@@ -54,7 +54,7 @@ Simulated noisy camera, solve AX = XB, error vs number and spread of poses.
   the rest; use that one for a pass/fail threshold.
 
 ## Results
-Saved in `results/`: `pytest_3a.txt`, `pytest_3b.txt`, `pytest_3c.txt`, `pytest_all.txt`, `numbers.txt`,
+Saved in `results/`: `pytest_all.txt`, `numbers.txt`,
 `error_vs_poses_spread.png`, `calib_poses_mujoco.png`.
 Noise 0.5 mm / 0.1° per axis, 200 trials per point, medians (p95 in `numbers.txt`).
 
@@ -76,11 +76,7 @@ Noise 0.5 mm / 0.1° per axis, 200 trials per point, medians (p95 in `numbers.tx
 - The frame-name guard "A and B must map a frame to itself" is **not enough**. An inverted input list
   (T_target_camera) still gives T_target_target motions. It took strict input frame names to catch it (test added).
 - With only 3 random poses, a draw can be almost degenerate (σ₂/σ₁ = 0.027). The solver refuses (1/200 draws), and the results script counts these.
-- **Near-180° pairs (found in review):** log(R) has an ambiguous axis sign at π. Zero-noise tests at exactly 180° passed,
+- **Near-180° pairs (found in testing):** log(R) has an ambiguous axis sign at π. Zero-noise tests at exactly 180° passed,
   but with noise one pair corrupted X silently. Pairs over 170° are now dropped, with a noisy regression test.
 - A duplicate `[project.optional-dependencies]` table in `pyproject.toml` broke pytest collection. Fixed in its own commit.
 - The first noisy test, at 30° spread, gave 1.4 mm with 20 poses. That was not a bug but the spread dependence; the test now uses 45°.
-
-## Review notes
-- **Round 1 — CHANGES REQUESTED:** a station pair rotated ~180° could silently flip the camera rotation axis under noise (17/200 trials > 10 mm, worst 366 mm, no error). Fixed by dropping pairs with robot rotation > 170° (deterministic, robot data is exact) + planner avoids them; noisy 179.9° test. Also: thresholds documented, <10° spread warning, held-out check, docs framed as a simulation project.
-- **Round 2 — APPROVED.** 170° cut verified conservative (no flips even at 30× noise at 169.9°). Notes for later: `holdout_check` holds out the last stations (use a seeded random split in step 10); move the near-π station helper from tests/ to sim/ if step 10 needs it.

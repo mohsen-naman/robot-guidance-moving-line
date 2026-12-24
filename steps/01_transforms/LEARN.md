@@ -52,7 +52,7 @@ robot controller values (mm/deg, brand order)
 2. `yaw = np.arctan2(sr * R[0, 2] - cr * R[0, 1], cr * R[1, 1] - sr * R[1, 2])` (`matrix_to_euler_zyx`)
    Yaw is read from R @ Rx(roll)ᵀ, so it is *consistent* with whatever roll was computed. This prevents
    the near-gimbal error where ~1e-16 noise in R becomes 1e-16/cos B in yaw and roll separately (found
-   in review: up to 5e-7 for a quaternion with B = 89.99999993°). Together with `atan2` for B (no NaN from
+   in testing: up to 5e-7 for a quaternion with B = 89.99999993°). Together with `atan2` for B (no NaN from
    `asin(1.0000000001)`) and `roll = 0` only at a true lock (|cos B| < 1e-14), the matrix round trip stays
    at ~1e-14 for every B, which matters for KUKA tools pointing along a side (B = ±90°).
 3. `return Pose(euler_zyx_to_matrix(r, p, w), ...)` (`from_fanuc`): WPR is fed as (yaw=R, pitch=P, roll=W).

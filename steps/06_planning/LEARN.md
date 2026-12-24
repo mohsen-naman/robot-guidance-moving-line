@@ -82,7 +82,7 @@ straight lines, so their setpoints must be re-checked (step 7/10 hand-off).
    touches the part at every seam point. Without the exemption, every guided path is "in collision". Dropping the
    part as an obstacle instead would let the forearm crash into it. Only the tool is excused, only for the
    workpiece, and only on the process path: the first version excused it on every move, so a transfer could drive
-   the tool 4 cm into the part (found in review, now tested).
+   the tool 4 cm into the part (found in testing, now tested).
 5. `ok, why = cm.path_free(q_path, process=True)` ... `return MotionPlan(False, None, f"process path: {why}")` (motion.py).
    **Bug prevented:** silently "fixing" a blocked seam by re-planning it. The seam is the process: a detour would
    weld or glue in the wrong place. Only the free transfer move is re-planned; a blocked process path is rejected

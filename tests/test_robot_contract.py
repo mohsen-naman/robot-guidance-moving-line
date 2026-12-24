@@ -647,7 +647,7 @@ def test_rsi_engineered_profile_allows_it_with_a_warning():
     assert caps.correction_profile == "engineered" and caps.max_correction_m >= TRAVEL_M
     r = select_route(caps, "tracking", travel_m=TRAVEL_M)
     assert r.ok and "risk assessment" in r.warning and "safety layer stays active" in r.warning
-    assert "K2-ABS" in r.warning and "not validated" in r.warning and "K2-WIDE" in r.warning
+    assert "not validated on a real KUKA" in r.warning and "hybrid route" in r.warning
     assert "goal-jump" in r.warning and "candidate [A]" in r.warning
     with pytest.raises(ValueError, match="limits"):
         make_robot("kuka", "stream", limits="unlimited")

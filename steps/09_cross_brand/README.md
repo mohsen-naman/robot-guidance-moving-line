@@ -1,6 +1,8 @@
 # Step 09 — Cross-brand layer
 
-**Status:** done — independent review APPROVED (round 2). 100 contract tests; 483 passed + 9 skipped with URSim live, 462 passed + 30 skipped without it.
+**Status:** done.
+
+At the time of this step: 100 contract tests; 483 passed + 9 skipped with URSim live, 462 passed + 30 skipped without it.
 
 One internal language (SI, named frames), one adapter per brand, and the same contract tests for every brand. The guidance code drives any robot through the interface alone.
 
@@ -58,9 +60,4 @@ Capabilities per adapter: `results/capabilities.md`.
 - **A 2° rotation correction in one 4 ms cycle** is above the joint speed limit, so the RSI mock rightly stops. The test ramps it in over 10 cycles.
 - **Async status** stayed `moving` after the robot had arrived. `status` is now derived from the controller.
 - `ur_rtde` control does not run under emulation (see the design choices).
-- **Review round 1 (two bugs, both reproduced live in independent review).** (1) After a power-off, `move_joints` returned "idle" with 0 rad moved, because the program never started and nobody checked. Now the robot mode is checked before sending and arrival is checked after. (2) A 6 ms policy on the 2 ms clock read old buffered packages and drifted more than 1 s behind the robot without ever stopping. Now it reads the newest package, counts missed cycles and stops after more than 5 in a row. Each has a contract test.
-
-## Review notes
-- **Round 1 — CHANGES REQUESTED (both reproduced live on URSim):** (1) `move_joints` reported success with the robot powered off (0 rad moved); (2) a slow policy read buffered RTDE packages and drifted > 1 s behind the robot clock without stopping. Fixed: arrival check + `MoveFailed` on every adapter, newest-package reads, missed cycles counted from controller timestamps, stop after > 5 in a row (declared in capabilities), slow-policy contract test. Also: `RobotBusy` idle check, sim counts late cycles, KUKA correction as split (Δt, ΔR) not a Pose, [A] tags, try/finally in `_stream`, LEARN wire-check wording.
-- **Round 2 — APPROVED.** Live repros pass (power off / brakes on → MoveFailed; 6 ms policy stops after 4 cycles); 21 URSim tests stable 3×.
-- **Carry to step 10:** `late_replies_allowed` means late replies on the KUKA mock but missed controller cycles on URSim — rename/document before reading it generically; `to_kuka_correction` doesn't validate dR; an exception in `_stream`'s finally can mask the original; if the sim becomes actuator-driven, add fault injection and settle-aware arrival check.
+- **Two bugs, both reproduced live on URSim.** (1) After a power-off, `move_joints` returned "idle" with 0 rad moved, because the program never started and nobody checked. Now the robot mode is checked before sending and arrival is checked after. (2) A 6 ms policy on the 2 ms clock read old buffered packages and drifted more than 1 s behind the robot without ever stopping. Now it reads the newest package, counts missed cycles and stops after more than 5 in a row. Each has a contract test.

@@ -237,7 +237,7 @@ def test_brake_table_bounds_every_brake():
 
 @pytest.mark.parametrize("speed", [0.2, 0.4])
 def test_braking_path_never_enters_an_obstacle_straight_ahead(speed):
-    """Review round 2: a 4 cm box straight ahead on the tool path. Before the fix braking
+    """A 4 cm box straight ahead on the tool path. With a setpoint-only check braking
     reached -3.6 mm (0.2 m/s) and -25.9 mm (0.4 m/s) of clearance. Now every setpoint's whole
     brake is checked, so clearance stays >= margin/2 through the stop."""
     conv = demo_conveyor(speed)
@@ -266,7 +266,7 @@ def test_braking_path_stays_clear_of_the_angled_fixture():
 
 @pytest.mark.parametrize("dt", [0.002, 0.004, 0.008])
 def test_brake_horizon_is_a_time_so_the_table_covers_a_full_stop_at_any_period(dt):
-    """Step-10 review: a step-count horizon (250) was 2 s only at 8 ms. At 2 ms the table stopped after 0.5 s
+    """Found in testing: a step-count horizon (250) was 2 s only at 8 ms. At 2 ms the table stopped after 0.5 s
     and UNDER-estimated the stop by ~22 mrad (an unsafe fast path); at 4 ms _brake_path gave up (spurious stop)."""
     ctrl = TrackingController(TrackingConfig(T_PART_TOOL, X_TRUE, T_FLANGE_TOOL, DH, LIM, dt=dt), Q_HOME)
     assert ctrl.brake_steps * dt == pytest.approx(2.0, abs=dt)

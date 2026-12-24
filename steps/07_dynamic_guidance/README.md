@@ -1,6 +1,6 @@
 # Step 07 — Dynamic guidance (conveyor)
 
-**Status:** done — 380 tests pass (39 new), independent review APPROVED (round 3, extra round).
+**Status:** done.
 
 This step shows how to track a part on a moving line with a delayed, noisy eye-in-hand camera: capture-time robot pose,
 Kalman filter + prediction, a fixed-rate loop with feedforward, and clean safety stops (ROLE_MAP row 6).
@@ -63,7 +63,7 @@ Delayed and noisy measurements, capture-time robot pose, Kalman filter + predict
 - **Simulated time only**; `perf_counter` measures compute but never drives logic. One seed drives the noise.
 
 ## Results
-Saved in `results/`: `pytest_7a/7b/7c/all.txt`, `numbers.txt`, `tracking_error.png`, `tracking_mujoco.png`.
+Saved in `results/`: `pytest_all.txt`, `numbers.txt`, `tracking_error.png`, `tracking_mujoco.png`.
 Belt 0.2 m/s, camera 20 Hz, latency 80 ms, noise 0.5 mm / 0.1°, 125 Hz loop; steady state t ≥ 2 s, 5 seeds pooled.
 
 | Variant | Mean (mm) | p95 (mm) | Max (mm) | Notes |
@@ -86,7 +86,7 @@ Belt 0.2 m/s, camera 20 Hz, latency 80 ms, noise 0.5 mm / 0.1°, 125 Hz loop; st
 | Workspace exit, no obstacles | stop at 5.21 s: feedforward joint speed above limit | part at y = 0.74 m (arm stretching) |
 | Joint-limit stop (joint-1 limit = its value at t = 2 s, 0.45 rad/s) | stop at 1.88 s, max q1 = limit − 1.9 mrad | before the fix: 52 mrad past the limit |
 | Limits | 0 violations of q, q̇, q̈, jerk | all loop tests, incl. stops and braking (`test_joint_limit_stop_brakes_inside_the_limit`) |
-| Min clearance incl. braking, box straight ahead, 0.1 / 0.2 / 0.3 / 0.4 m/s | 20.1 / 20.8 / 20.5 / 25.6 mm | before round 3: +10.4 / −3.6 / −15.8 / −25.9 mm |
+| Min clearance incl. braking, box straight ahead, 0.1 / 0.2 / 0.3 / 0.4 m/s | 20.1 / 20.8 / 20.5 / 25.6 mm | setpoint-only check: +10.4 / −3.6 / −15.8 / −25.9 mm |
 | Min clearance incl. braking, angled wall, 0.2 / 0.3 / 0.4 m/s | 20.3 / 20.6 / 20.4 mm | guarantee ≥ 10 mm (margin/2) |
 
 **Why (a) beats (b) here:** the image is camera-relative. While the robot moves with the part, "old image + current
@@ -97,9 +97,9 @@ between images (≈ v × 28 ms). So in steady tracking latency compensation buys
 transients. Prediction + feedforward is what removes v × delay.
 
 ## Pitfalls hit
-- **Limit check at the next setpoint is too late** (review round 1): the stop fired with the joint at the limit and
+- **Limit check at the next setpoint is too late**: the stop fired with the joint at the limit and
   braking carried it 52 mrad past. Fixed by checking the end of the braking path (cheap fast path far from limits).
-- **Same for collisions** (review round 2): only the setpoint was checked, so with a box straight ahead the brake drove
+- **Same for collisions**: only the setpoint was checked, so with a box straight ahead the brake drove
   into it (−3.6 mm at 0.2 m/s). My earlier "20 mm margin holds up to 0.4 m/s" came from one angled geometry and was
   wrong. Fixed by checking the whole braking path.
 - **Ruckig on a moving target chatters** (38 mm): it plans a full time-optimal move to a state that is gone next cycle.
@@ -118,9 +118,3 @@ transients. Prediction + feedforward is what removes v × delay.
 - No Mahalanobis gating of outliers (only the goal-jump check); no clock-offset estimation between vision and robot.
 - Robot follows setpoints exactly (kinematic sim); a real controller adds delay → set `command_latency`.
 - Python timing is not hard real-time (step 8).
-
-## Review notes
-- **Round 1 — CHANGES REQUESTED:** joint-limit stop braked 3° past the limit (checks fired only at the limit; `_brake` ignored position). Also: braking margin unquantified, (a')/(b') unexplained, calibrated X not exercised, timing guards.
-- **Round 2 — CHANGES REQUESTED:** joint-limit fix verified (161 probes, 0.64 rad bound true). New blocker: braking drove into an obstacle straight ahead even at 0.2 m/s (−3.6 mm); "holds up to 0.4 m/s" came from one angled geometry. A 3rd round was added.
-- **Round 3 — APPROVED:** every setpoint is accepted only if its whole braking path is inside joint limits AND collision-free (adaptive scan, ≥ margin/2 = 10 mm guaranteed; conservative skip table). Review probes (head-on, yawed plates, 2 mm plate, swing-in box) all ≥ 18 mm; max tick 3.7 ms < 8 ms.
-- **Carry to step 8/10:** (1) the 8 ms step *between* two accepted setpoints is not formally covered (up to 55.6 mm arm travel at full joint speed) — accept only if clearances sum ≥ travel + margin, else sample the step; (2) cap clearance checks per tick (cost grows with travel / (margin/2)); (3) moving part is not an obstacle; (4) guarantee assumes limits/smoother/obstacles fixed at runtime; start inside margin needs a retreat move.

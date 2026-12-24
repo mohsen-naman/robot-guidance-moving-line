@@ -89,7 +89,7 @@ EACH CYCLE                                       control/static_guidance.py
    — **Bug prevented:** a 120° wrist swing between two seam points that are 4 cm apart. Every waypoint is reachable and inside the limits, yet the robot sweeps through space nobody checked.
    The move from `q_current` to the approach is a transfer move, planned in steps 5 and 6. It is limited only on request (`max_transfer_step`), but its size is always returned (`transfer_step`), so step 10 cannot send it blindly. Here it is 39° median, mostly elbow and wrist 1.
 5. `def correct_path(..., *, dh: DH, joint_limits, T_flange_tool: Pose, ...)`. These are required keyword arguments, not defaults.
-   — **Bug prevented:** the step-2 review trap. The official UR5e DH and the Menagerie model differ by ~1.5 mm, and the elbow limit is ±2π on the controller but ±π in the model. A forgotten `dh=` used to be a silent error; now it is a `TypeError`.
+   — **Bug prevented:** the step-2 trap. The official UR5e DH and the Menagerie model differ by ~1.5 mm, and the elbow limit is ±2π on the controller but ±π in the model. A forgotten `dh=` used to be a silent error; now it is a `TypeError`.
    Also important: every reject returns `q_path=None` before anything is sent. No partial path ever exists.
 
 ## 4. How production systems do it (and what we simplified)
