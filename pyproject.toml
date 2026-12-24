@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robot-guidance-moving-line"
+version = "0.1.0"
+description = "Robot Guidance on a Moving Line: vision-guided UR5e tracking parts on a moving conveyor, in simulation (MuJoCo)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mohsen Naman" }]
+# Tested with Python 3.14 on macOS; CI runs 3.12 and 3.14 on Ubuntu.
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "matplotlib>=3.9",
+    "pillow>=10.0",  # imported directly (GIF/WebP in steps/10); also a matplotlib dependency
+    "mujoco>=3.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+# Reference implementations for cross-checks (test_hand_eye_cv2.py, test_ruckig_crosscheck.py);
+# those tests skip if a package is missing. control/tracking.py uses ruckig when it is
+# installed (with a fallback otherwise), so `make reproduce` expects this extra.
+crosscheck = ["opencv-python-headless>=4.8", "ruckig>=0.12"]
+# Build tool for the C++ part (cpp/, step 8); a C++17 compiler is also needed.
+cpp = ["cmake>=3.20"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "wallclock: pass/fail depends on wall-clock timing (real-time brand mocks, C++ loop miss counts); needs an idle machine. Deselect with -m \"not wallclock\".",
+]
+
+# find (not a fixed list): only packages that exist on disk are included, so a
+# future step's folder missing or renamed can never break `pip install .`.
+[tool.setuptools.packages.find]
+include = ["core*", "calib*", "planning*", "trajectories*", "control*", "robots*", "sim*"]

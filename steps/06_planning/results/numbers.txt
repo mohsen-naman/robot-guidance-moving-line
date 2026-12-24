@@ -1,0 +1,23 @@
+Step 06 planning: margin 20 mm, 81 spheres from 11 link capsules + tool, 1495 self-collision sphere pairs
+lever arms rho_i (m) for edge sampling: [1.414, 1.251, 0.826, 0.434, 0.3, 0.2]
+
+== Capsule model vs MuJoCo meshes ==
+mesh vertex farthest from its capsule surface (mm, < 0 = inside), per link: base -1.5, shoulder -1.1, upper_arm -1.0, forearm -1.4, wrist_1 -1.4, wrist_2 -1.3, wrist_3 -2.0
+300 configs swept through the fixture wall, MuJoCo mj_geomDistance (GJK on mesh hulls) vs ours:
+  mesh contacts 33, missed by ours 0; ours reports 42 contacts (conservative)
+  free configs: conservatism (MuJoCo - ours) median 11.6 mm, 5th percentile 3.4 mm, max 65 mm; ours > MuJoCo in 1/267 (by 10.4 mm): MuJoCo's convex HULL of a long non-convex arm mesh is fatter than the mesh itself
+  MuJoCo check 2.3 ms/config (20 meshes), ours 73 us/config
+
+== RRT-Connect benchmark: 50 random collision-free start/goal pairs, direct segment blocked; joints in +-pi, shoulder lift in [-pi, 0]; step 0.3 rad, budget 3000 iterations, seed = pair index ==
+success 50/50 (100 %)
+planning time RRT (s): median 0.054, p95 0.232, max 0.501; iterations median 10, max 361
+shortcutting time (s): median 0.096, p95 0.190; RRT + shortcut: median 0.156, p95 0.364
+path length (rad, joint-space L2): before median 7.52 / mean 7.88, after median 6.31 / mean 6.28; ratio after/before median 0.87, min 0.38
+waypoints: before median 26, after median 3
+unrestricted q2 in +-pi, 16 pairs, budget 1000 iterations: success 14/16; 2 pairs have start and goal on opposite sides of the floor band (heuristic label q2 > pi/2: no path expected within +-2 pi), failures among them 2/2, failures elsewhere 0; a failure returns after 1.0 s (median)
+
+== Demo cycle: park -> measurement pose (direct line blocked by the fixture) -> seam ==
+direct park->measurement: segment 0->1: a sample at s=0.50 is in collision: wrist_3 vs fixture (clearance -21 mm < margin 20 mm)
+RRT: 5 iterations, 28 ms, 14 waypoints, 3.78 rad -> shortcut 4 waypoints, 3.37 rad (straight line would be 2.18 rad)
+plan_motion: park->measurement transfer = rrt, measurement->approach = direct; timed (S-curve, stop at waypoints): 2.93 s + 3.35 s
+min clearance over all 788 8-ms setpoints: 22.9 mm (margin 20 mm)

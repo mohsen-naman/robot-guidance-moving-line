@@ -1,0 +1,45 @@
+Step 07 dynamic guidance: belt 0.2 m/s along base +y, camera 20 Hz, latency 80 ms, noise 0.5 mm / 0.1 deg; 125 Hz loop, 4.0 s per run, steady state t >= 2.0 s, seeds [0, 1, 2, 3, 4]
+tool target: 10 cm above the seam start of the moving part (T_part_tool = taught approach point)
+
+== Tool position error vs the true moving target (mm), steady state, all seeds pooled ==
+(a) naive: newest image + flange pose NOW, no prediction   mean  56.07  p95  56.49  max  56.68   stop: -
+(b) flange pose AT CAPTURE, no prediction                  mean  72.84  p95  73.16  max  73.39   stop: -
+(c) capture pose + Kalman + prediction + feedforward       mean   0.54  p95   0.93  max   1.33   stop: -
+(a') = (a) + belt-encoder velocity feedforward             mean   5.60  p95   6.03  max   6.16   stop: -
+(b') = (b) + belt-encoder velocity feedforward             mean  22.38  p95  22.77  max  22.99   stop: -
+(c) with Ruckig as the smoother instead of the PD          mean  37.52  p95  61.13  max  64.38   stop: -
+(c) with the step-3 CALIBRATED mount instead of X_TRUE     mean   0.90  p95   1.41  max   1.67   stop: -
+
+== Why: error ~ v x delay ==
+mean image age at a tick = latency + period/2 = 105 ms -> v x age = 21.0 mm (compare b')
+PD without velocity feedforward lags kd/kp x v = 0.25 s x v = 50.0 mm (b = b' + this)
+naive (a): image (camera-relative, t_c) + flange NOW. While the robot moves WITH the part the two errors cancel, so (a) < (b) here;
+  it is wrong whenever the robot moves differently from the part (approach, seam travel, speed change): tests/test_conveyor.py: static part, robot moving -> ~26 mm error vs 0.001 mm with the capture pose.
+naive + encoder feedforward (a') is not 0 because its base estimate is FROZEN between images (no prediction): ~ v x (period/2 + arrival-to-tick quantisation) = 0.2 m/s x ~28 ms = 5.6 mm.
+  So in steady tracking, capture pose + prediction buys 5.6 -> 0.54 mm over a camera-relative loop with encoder feedforward; its big value is in transients (approach, seam travel, speed changes).
+b' measured 22.4 mm vs v x age = 21.0 mm predicted: the extra ~1.4 mm is arrival-to-tick quantisation (images arrive between 8 ms ticks).
+ruckig: time-optimal re-planning to a target that keeps moving chatters (bang-bang limit cycle).
+calibrated mount: X_cal vs X_TRUE = 0.77 mm / 0.070 deg; the mount error is a near-constant bias at the part (lever arm ~0.3 m), added to the tracking error.
+
+== Loop compute time, mode (c) incl. per-setpoint collision check vs the fixture, tracking ticks only ==
+n = 2390 ticks: mean 1.523 ms, p99 2.137 ms, max 2.353 ms; budget 8 ms -> misses 0 (0.00 %)
+(Python, perf_counter around controller.step; simulated time drives the logic. Not hard real-time: GC/OS pauses are why step 8 is C++.)
+
+== Part leaving the workspace (8 s runs, the belt carries the part to y = 1.3 m) ==
+with the step-6 fixture wall checked: stopped at t = 4.344 s, part at y = 0.569 m: collision ahead: the braking path from the next setpoint enters the margin; final max |qd| = 1.2e-27 rad/s (jerk-limited brake)
+without obstacles: stopped at t = 5.208 s, part at y = 0.742 m: feedforward joint speed above limit (part too fast here / near a singularity); final max |qd| = 5.5e-19 rad/s (jerk-limited brake)
+
+== Joint-limit stop: joint-1 upper limit set to its value at t = 2 s (joint 1 at ~0.45 rad/s) ==
+stopped at t = 1.880 s: joint limit ahead: braking from the next setpoint would cross a joint limit; max q1 over the run incl. braking = limit -1.928 mrad (before the review fix: +52 mrad)
+compute while within the worst-case braking distance (0.64 rad) of a limit, so the brake is simulated every tick: mean 0.57 ms, p99 1.42 ms, max 1.43 ms
+
+== Braking path collision-checked (every accepted setpoint's whole brake; margin 20 mm, guarantee >= margin/2 = 10 mm) ==
+box straight ahead   belt 0.1 m/s: stop at 2.408 s (collision ahead), min clearance over the run incl. braking  20.1 mm; compute mean 1.31 / p99 1.57 / max 1.60 ms
+box straight ahead   belt 0.2 m/s: stop at 1.136 s (collision ahead), min clearance over the run incl. braking  20.8 mm; compute mean 1.60 / p99 2.26 / max 2.35 ms
+box straight ahead   belt 0.3 m/s: stop at 0.704 s (collision ahead), min clearance over the run incl. braking  20.5 mm; compute mean 2.15 / p99 2.89 / max 2.90 ms
+box straight ahead   belt 0.4 m/s: stop at 0.464 s (collision ahead), min clearance over the run incl. braking  25.6 mm; compute mean 2.35 / p99 3.26 / max 3.30 ms
+angled fixture wall  belt 0.1 m/s: no stop in 8 s, min clearance over the run incl. braking  38.8 mm; compute mean 1.31 / p99 1.52 / max 1.61 ms
+angled fixture wall  belt 0.2 m/s: stop at 4.344 s (collision ahead), min clearance over the run incl. braking  20.3 mm; compute mean 1.54 / p99 2.13 / max 2.33 ms
+angled fixture wall  belt 0.3 m/s: stop at 2.872 s (collision ahead), min clearance over the run incl. braking  20.6 mm; compute mean 1.88 / p99 2.75 / max 2.89 ms
+angled fixture wall  belt 0.4 m/s: stop at 2.128 s (collision ahead), min clearance over the run incl. braking  20.4 mm; compute mean 2.28 / p99 3.51 / max 3.72 ms
+Before round 3 (setpoints only, brake unchecked), box ahead: +10.4 / -3.6 / -15.8 / -25.9 mm at 0.1 / 0.2 / 0.3 / 0.4 m/s (reviewer's repro).

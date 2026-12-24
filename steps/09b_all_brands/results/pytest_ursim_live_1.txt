@@ -1,0 +1,4 @@
+$ pytest -q -rf tests/test_robot_contract.py tests/test_brand_formats.py   (URSim 5.26 LIVE, RUNNING/NORMAL, run 1 after 9b-10)
+........................................................................ [ 95%]
+.......................                                                  [100%]
+464 passed, 63 skipped in 48.44s

@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Build trees: cpp/ (step 8) and build/
+build/
+cpp/build*/
+dist/
+
+# OS / editors / tools
+.DS_Store
+.idea/
+.vscode/

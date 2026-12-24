@@ -1,0 +1,80 @@
+Step 9b numbers, 2026-12-07 18:41 (macOS arm64, Python, mocks; URSim not used here)
+
+== brand wire round trip vs the hand-written known-pose table (5 poses) ==
+abb     : encode max |wire - table| 1.1e-16 (brand units); decode max error 1.2e-16 m/rad
+kuka    : encode max |wire - table| 0.0e+00 (brand units); decode max error 2.1e-16 m/rad
+fanuc   : encode max |wire - table| 0.0e+00 (brand units); decode max error 2.1e-16 m/rad
+ur      : encode max |wire - table| 2.2e-16 (brand units); decode max error 0.0e+00 m/rad
+yaskawa : encode max |wire - table| 0.0e+00 (brand units); decode max error 2.1e-16 m/rad
+comau   : encode max |wire - table| 0.0e+00 (brand units); decode max error 8.7e-17 m/rad
+
+== adapter round trip and step-4 correct_path (through the interface only) ==
+sim               : move_joints 0.0e+00 rad, move_pose 2.7e-16 m, step-4 max waypoint 4.7e-16 m
+fanuc             : move_joints 0.0e+00 rad, move_pose 3.8e-16 m, step-4 max waypoint 5.4e-16 m
+fanuc/stream      : move_joints 0.0e+00 rad, move_pose 3.8e-16 m, step-4 max waypoint 5.4e-16 m
+fanuc/stream-cart : move_joints 0.0e+00 rad, move_pose 3.8e-16 m, step-4 max waypoint 5.4e-16 m
+abb               : move_joints 0.0e+00 rad, move_pose 3.8e-16 m, step-4 max waypoint 5.7e-16 m
+abb/stream        : move_joints 0.0e+00 rad, move_pose 3.8e-16 m, step-4 max waypoint 5.7e-16 m
+ur                : move_joints 0.0e+00 rad, move_pose 3.8e-16 m, step-4 max waypoint 5.2e-16 m
+kuka              : move_joints 0.0e+00 rad, move_pose 3.8e-16 m, step-4 max waypoint 5.4e-16 m
+kuka/stream       : move_joints 0.0e+00 rad, move_pose 3.8e-16 m, step-4 max waypoint 5.4e-16 m
+kuka/stream-eng   : move_joints 0.0e+00 rad, move_pose 3.8e-16 m, step-4 max waypoint 5.4e-16 m
+yaskawa           : move_joints 0.0e+00 rad, move_pose 3.8e-16 m, step-4 max waypoint 5.4e-16 m
+yaskawa/stream    : move_joints 0.0e+00 rad, move_pose 3.8e-16 m, step-4 max waypoint 5.4e-16 m
+comau             : move_joints 0.0e+00 rad, move_pose 1.2e-16 m, step-4 max waypoint 5.6e-16 m
+comau/stream      : move_joints 0.0e+00 rad, move_pose 1.2e-16 m, step-4 max waypoint 5.6e-16 m
+
+== streaming mocks, realtime=True: measured period (PC wall) and our reply time, 1 s hold ==
+fanuc/stream      : period 7.9999 ms (declared 8), std 0.0780 ms, max 8.352 ms; reply median 0.008 ms, max 0.049 ms; misses 0/125; stopped=False
+fanuc/stream-cart : period 7.9999 ms (declared 8), std 0.0147 ms, max 8.065 ms; reply median 0.068 ms, max 0.090 ms; misses 0/125; stopped=False
+abb/stream        : period 3.9999 ms (declared 4), std 0.0136 ms, max 4.070 ms; reply median 0.071 ms, max 0.153 ms; misses 0/250; stopped=False
+ur                : period 2.0000 ms (declared 2), std 0.0181 ms, max 2.147 ms; reply median 0.006 ms, max 0.017 ms; misses 0/500; stopped=False
+kuka/stream       : period 4.0001 ms (declared 4), std 0.0233 ms, max 4.201 ms; reply median 0.068 ms, max 0.196 ms; misses 0/250; stopped=False
+kuka/stream-eng   : period 4.0001 ms (declared 4), std 0.0225 ms, max 4.146 ms; reply median 0.070 ms, max 0.130 ms; misses 0/250; stopped=False
+yaskawa/stream    : period 4.0001 ms (declared 4), std 0.0176 ms, max 4.084 ms; reply median 0.093 ms, max 0.155 ms; misses 0/250; stopped=False
+comau/stream      : period 0.4000 ms (declared 0.4), std 0.0246 ms, max 1.407 ms; reply median 0.006 ms, max 1.339 ms; misses 1/2500; stopped=False
+
+== misses: one late reply mid-ramp / policy 3x slower than the cycle (max + 3 cycles) ==
+sim                (on_miss=wait, max=None): one late -> cycles 10, misses 1, stopped=False; slow -> cycles 10, misses 10, stopped=False ''
+fanuc/stream       (on_miss=stop, max=0): one late -> cycles 5, misses 1, stopped=True; slow -> cycles 0, misses 1, stopped=True 'Stream Motion: target late (29.1 ms > 8 ms): position queue underrun, controlled stop (1 missed > 0 allowed)'
+fanuc/stream-cart  (on_miss=stop, max=0): one late -> cycles 5, misses 1, stopped=True; slow -> cycles 0, misses 1, stopped=True 'Stream Motion: target late (29.1 ms > 8 ms): position queue underrun, controlled stop (1 missed > 0 allowed)'
+abb/stream         (on_miss=hold, max=25): one late -> cycles 10, misses 1, stopped=False; slow -> cycles 25, misses 26, stopped=True 'adapter: 26 missed cycles in a row (> 25 allowed, 4 ms cycle): policy too slow, stream stopped'
+ur                 (on_miss=hold, max=5): one late -> cycles 10, misses 1, stopped=False; slow -> cycles 5, misses 6, stopped=True 'adapter: 6 missed cycles in a row (> 5 allowed, 2 ms cycle): policy too slow, stream stopped'
+kuka/stream        (on_miss=stop, max=3): one late -> cycles 10, misses 1, stopped=False; slow -> cycles 3, misses 4, stopped=True 'RSI: 4 late replies in a row (> 3 allowed, deadline 4 ms, last 15.1 ms)'
+kuka/stream-eng    (on_miss=stop, max=3): one late -> cycles 10, misses 1, stopped=False; slow -> cycles 3, misses 4, stopped=True 'RSI: 4 late replies in a row (> 3 allowed, deadline 4 ms, last 15.1 ms)'
+yaskawa/stream     (on_miss=hold, max=25): one late -> cycles 10, misses 1, stopped=False; slow -> cycles 25, misses 26, stopped=True 'adapter: 26 missed cycles in a row (> 25 allowed, 4 ms cycle): policy too slow, stream stopped'
+comau/stream       (on_miss=hold, max=250): one late -> cycles 10, misses 1, stopped=False; slow -> cycles 250, misses 251, stopped=True 'adapter: 251 missed cycles in a row (> 250 allowed, 0.4 ms cycle): policy too slow, stream stopped'
+
+== correction limit: ask 8 mm in x (ramped) ==
+sim               : moved 8.000 mm, clamped cycles 0, stopped=False
+fanuc/stream      : moved 8.000 mm, clamped cycles 0, stopped=False
+fanuc/stream-cart : moved 8.000 mm, clamped cycles 0, stopped=False
+abb/stream        : moved 8.000 mm, clamped cycles 0, stopped=False
+ur                : moved 8.000 mm, clamped cycles 0, stopped=False
+kuka/stream       : moved 5.000 mm, clamped cycles 34, stopped=False
+kuka/stream-eng   : moved 8.000 mm, clamped cycles 0, stopped=False
+yaskawa/stream    : moved 8.000 mm, clamped cycles 0, stopped=False
+comau/stream      : moved 8.000 mm, clamped cycles 0, stopped=False
+
+== step-7 tracking (0.2 m/s belt, 3 s), unchanged code, where select_route says OK (mocks + sim; NOT run on URSim) ==
+sim               : steady error mean 0.699 mm, max 0.944 mm; reply median 0.737 ms; misses 0; stopped=False
+fanuc             : refused: FANUC-messaging-like mock static-only (socket messaging (R648-like), one position register per message): moving-line tracking needs a streaming interface
+fanuc/stream      : steady error mean 0.699 mm, max 0.944 mm; reply median 0.679 ms; misses 0; stopped=False
+fanuc/stream-cart : steady error mean 0.699 mm, max 0.944 mm; reply median 0.749 ms; misses 0; stopped=False
+abb               : refused: ABB-like mock static-only (socket messages, one target per message): moving-line tracking needs a streaming interface
+abb/stream        : steady error mean 0.690 mm, max 0.923 mm; reply median 0.761 ms; misses 0; stopped=False
+ur                : steady error mean 0.694 mm, max 0.927 mm; reply median 0.691 ms; misses 0; stopped=False
+kuka              : refused: KUKA-EKI-like mock static-only (EKI-like XML messages (asynchronous, not real-time)): moving-line tracking needs a streaming interface
+kuka/stream       : refused: KUKA-RSI-like mock: corrections limited to ±5 mm per axis (configured default limits, RSI-like 4 ms correction loop, default object limits (+ PTP messages) [A] candidate); the part travels 600 mm: tracking needs absolute targets
+kuka/stream-eng   : steady error mean 0.690 mm, max 0.923 mm; reply median 0.750 ms; misses 0; stopped=False
+yaskawa           : refused: Yaskawa-MotoPlus-like mock static-only (MotoPlus/Ethernet-like messages (MOVJ / MOVL)): moving-line tracking needs a streaming interface
+yaskawa/stream    : steady error mean 0.690 mm, max 0.923 mm; reply median 0.769 ms; misses 0; stopped=False
+comau             : refused: COMAU-PDL2-like mock static-only (PDL2 socket messages (POS / JNTP)): moving-line tracking needs a streaming interface
+comau/stream      : refused: COMAU-Open-Controller-like mock: 0.4 ms cycle is shorter than 1.5 x our loop budget (1.1 ms): cycles would miss; needs a faster loop (the step-8 C++ loop: 0.1 ms)
+
+== Yaskawa increments with servo lag (feedback = command 3 cycles ago), 1 mm step, 60 cycles ==
+increments from command  pose: command x max 1.000 mm (target 1.000), stopped=False ''
+increments from feedback pose: command x max 4.000 mm (target 1.000), stopped=True 'MotoPlus increment: target needs a joint step above the speed limit / outside the limits'
+
+== our Python step-7 cycle (the loop budget behind select_route) ==
+tracking cycle incl. IK + FANUC encoding: median 0.682 ms, p99 1.092 ms, max 1.135 ms; PYTHON_LOOP_BUDGET_S = 1.1 ms, CPP_LOOP_BUDGET_S = 0.1 ms (step 8: compute p99 ~37 us)

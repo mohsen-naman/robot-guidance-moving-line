@@ -1,0 +1,3 @@
+$ pytest -q -rf   (full suite, URSim LIVE, after 9b-10)
+....                                                                     [100%]
+805 passed, 63 skipped in 75.01s (0:01:15)

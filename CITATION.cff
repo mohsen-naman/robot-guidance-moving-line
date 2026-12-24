@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Robot Guidance on a Moving Line"
+abstract: >-
+  A simulation study of vision-guided robot tracking: a UR5e with a wrist camera finds a part, predicts
+  its motion on a moving conveyor and tracks it, through one interface with adapters modelled on six
+  robot brands (FANUC, ABB, KUKA, Yaskawa, Comau, UR). Python and C++17, simulated in MuJoCo.
+type: software
+authors:
+  - family-names: "Naman"
+    given-names: "Mohsen"
+license: MIT
+repository-code: "https://github.com/mohsen-naman/robot-guidance-moving-line"
+version: "0.1.0"
+date-released: "2026-12-10"
+keywords:
+  - robotics
+  - robot guidance
+  - conveyor tracking
+  - hand-eye calibration
+  - MuJoCo
+  - real-time control

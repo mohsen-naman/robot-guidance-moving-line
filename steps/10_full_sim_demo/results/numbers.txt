@@ -1,0 +1,36 @@
+Step 10 numbers, 2026-12-07 20:04 (macOS arm64, Python, kinematic sim; mocks for brands)
+belt 0.2 m/s, camera 20 Hz, latency 80 ms, noise 0.5 mm / 0.1 deg; part entry random ±4 cm / ±15 deg yaw / ±2 deg tilt; reached = tool within 3 mm and 1 deg of the touch point on the TRUE moving part, at the end of the hold
+select_route travel 751 mm; loop budget per setpoint period (p99, worst) ms: 2: (5.5, 7), 4: (3.1, 6.5), 8: (2.2, 6.5)
+machine load at start (1/5/15 min): 2.67 2.78 2.83
+
+== 20 trials per route (seed 0) ==
+sim                          stream: 20/20 reached; final error mean 1.11 / max 1.74 mm, mean 0.166 / max 0.215 deg; misses 0  [13.5 s]
+  loop: 8 ms period: median 1.54, p99 1.94, max 2.19 ms (budget p99 2.20 ms)
+  hand-eye X error 1.25 mm / 0.158 deg
+  wrote tracking_error.png, replay_trial0.json, demo_trial0.gif (98 frames)
+fanuc                        stream: 20/20 reached; final error mean 1.11 / max 1.74 mm, mean 0.166 / max 0.215 deg; misses 0  [13.6 s]
+  loop: 8 ms period: median 1.51, p99 1.85, max 5.97 ms (budget worst 6.50 ms)
+abb                          stream: 20/20 reached; final error mean 1.11 / max 1.78 mm, mean 0.166 / max 0.213 deg; misses 2  [40.0 s]
+  loop: 4 ms period: median 2.19, p99 2.60, max 4.18 ms (budget p99 3.10 ms)
+yaskawa                      stream: 20/20 reached; final error mean 1.12 / max 1.78 mm, mean 0.166 / max 0.213 deg; misses 4  [43.7 s]
+  loop: 4 ms period: median 2.24, p99 2.76, max 6.52 ms (budget p99 3.10 ms)
+  WARNING loop budget exceeded: max 6.52 ms > DEMO_LOOP_S worst 6.50 ms
+kuka (RSI engineered [A])    stream: 20/20 reached; final error mean 1.13 / max 1.78 mm, mean 0.166 / max 0.213 deg; misses 16  [41.3 s]
+  loop: 4 ms period: median 2.22, p99 2.77, max 13.06 ms (budget p99 3.10 ms)
+  WARNING loop budget exceeded: max 13.06 ms > DEMO_LOOP_S worst 6.50 ms
+kuka (RSI default)           stream: REFUSED: KUKA-RSI-like mock: corrections limited to ±5 mm per axis (configured default limits, RSI-like 4 ms correction loop, default object limits (+ PTP messages) [A] candidate); the part travels 751.096 mm: tracking needs absolute targets  [0.0 s]
+ur                           stream: 20/20 reached; final error mean 1.16 / max 1.87 mm, mean 0.165 / max 0.211 deg; misses 5  [35.7 s]
+  loop: 4 ms period: median 2.22, p99 2.75, max 5.83 ms (budget p99 3.10 ms)
+comau                        stream: REFUSED: COMAU-Open-Controller-like mock: 0.4 ms cycle is shorter than 1 x our loop budget (5.5 ms): cycles would miss; needs a faster loop (the step-8 C++ loop: 0.1 ms)  [0.0 s]
+fanuc                        static: REFUSED: FANUC-messaging-like mock static-only (socket messaging (R648-like), one position register per message): moving-line tracking needs a streaming interface  [0.0 s]
+abb                          static: REFUSED: ABB-like mock static-only (socket messages, one target per message): moving-line tracking needs a streaming interface  [0.0 s]
+kuka                         static: REFUSED: KUKA-EKI-like mock static-only (EKI-like XML messages (asynchronous, not real-time)): moving-line tracking needs a streaming interface  [0.0 s]
+yaskawa                      static: REFUSED: Yaskawa-MotoPlus-like mock static-only (MotoPlus/Ethernet-like messages (MOVJ / MOVL)): moving-line tracking needs a streaming interface  [0.0 s]
+comau                        static: REFUSED: COMAU-PDL2-like mock static-only (PDL2 socket messages (POS / JNTP)): moving-line tracking needs a streaming interface  [0.0 s]
+
+== Loop budget check ==
+WARNING yaskawa stream: max 6.52 ms > DEMO_LOOP_S worst 6.50 ms
+WARNING kuka (RSI engineered [A]) stream: max 13.06 ms > DEMO_LOOP_S worst 6.50 ms
+machine load at end (1/5/15 min): 3.38 2.94 2.87
+
+total cost: 194 s wall

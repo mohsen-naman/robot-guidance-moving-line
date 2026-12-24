@@ -1,0 +1,30 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.6, pytest-9.2.0, pluggy-1.7.0 -- .venv/bin/python
+cachedir: .pytest_cache
+rootdir: .
+configfile: pyproject.toml
+collecting ... collected 100 items / 79 deselected / 21 selected
+
+tests/test_robot_contract.py::test_capabilities_are_declared_and_match_the_brand[ursim] PASSED [  4%]
+tests/test_robot_contract.py::test_state_is_si_with_named_frames[ursim] PASSED [  9%]
+tests/test_robot_contract.py::test_move_joints_round_trip[ursim] PASSED  [ 14%]
+tests/test_robot_contract.py::test_async_move_reports_moving_then_wait_finishes[ursim] PASSED [ 19%]
+tests/test_robot_contract.py::test_move_pose_round_trip[ursim] PASSED    [ 23%]
+tests/test_robot_contract.py::test_move_pose_needs_base_tool_frames[ursim] PASSED [ 28%]
+tests/test_robot_contract.py::test_joint_limits_and_garbage_are_refused[ursim-above] PASSED [ 33%]
+tests/test_robot_contract.py::test_joint_limits_and_garbage_are_refused[ursim-below] PASSED [ 38%]
+tests/test_robot_contract.py::test_joint_limits_and_garbage_are_refused[ursim-nan] PASSED [ 42%]
+tests/test_robot_contract.py::test_joint_limits_and_garbage_are_refused[ursim-shape] PASSED [ 47%]
+tests/test_robot_contract.py::test_stream_is_refused_or_runs_on_the_declared_period[ursim] PASSED [ 52%]
+tests/test_robot_contract.py::test_stream_policy_can_end_early[ursim] PASSED [ 57%]
+tests/test_robot_contract.py::test_stream_pose_target_reaches_it[ursim] PASSED [ 61%]
+tests/test_robot_contract.py::test_streamed_target_outside_limits_stops_with_reason_and_needs_reset[ursim] PASSED [ 66%]
+tests/test_robot_contract.py::test_joint_streamed_jump_stops[ursim] PASSED [ 71%]
+tests/test_robot_contract.py::test_step4_correct_path_runs_on_every_adapter[ursim] PASSED [ 76%]
+tests/test_robot_contract.py::test_ursim_watchdog_stops_the_program_when_we_go_silent PASSED [ 80%]
+tests/test_robot_contract.py::test_ursim_pose_ignores_the_controller_tcp PASSED [ 85%]
+tests/test_robot_contract.py::test_move_that_cannot_execute_does_not_report_success[ursim] PASSED [ 90%]
+tests/test_robot_contract.py::test_slow_policy_behaves_as_declared[ursim] PASSED [ 95%]
+tests/test_robot_contract.py::test_stream_refuses_while_a_move_is_queued_or_running[ursim] PASSED [100%]
+
+====================== 21 passed, 79 deselected in 28.99s ======================

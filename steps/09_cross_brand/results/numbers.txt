@@ -1,0 +1,54 @@
+Step 9 numbers, 2026-12-07 17:03 (macOS arm64, Python; URSim 5.26 x86 under emulation)
+URSim measured: yes
+
+== MuJoCo UR5e (sim) ==
+round trip: move_joints max joint error 0.00e+00 rad; move_pose TCP error 2.68e-16 m
+FK vs controller-reported pose: 2.31e-16 m
+step-4 correct_path executed through the interface: max waypoint error 4.68e-16 m (6 waypoints)
+stream 125 cycles (1 s, 2 mm ramp): stopped=False late=0 final error 4.01e-16 m
+  period, robot clock : mean 8.000 ms, std 0.000 ms, min 8.000, max 8.000
+  period, PC wall     : mean 0.248 ms, std 0.022 ms, min 0.222, max 0.379
+  our reply time      : median 0.238 ms, p99 0.321 ms, max 0.367 ms (deadline 8 ms)
+
+== ABB-like mock ==
+round trip: move_joints max joint error 0.00e+00 rad; move_pose TCP error 3.78e-16 m
+FK vs controller-reported pose: 0.00e+00 m
+step-4 correct_path executed through the interface: max waypoint error 5.73e-16 m (6 waypoints)
+
+== KUKA-RSI-like mock ==
+round trip: move_joints max joint error 0.00e+00 rad; move_pose TCP error 3.78e-16 m
+FK vs controller-reported pose: 0.00e+00 m
+step-4 correct_path executed through the interface: max waypoint error 5.38e-16 m (6 waypoints)
+stream 250 cycles (1 s, 2 mm ramp): stopped=False late=0 final error 8.28e-16 m
+  period, robot clock : mean 4.000 ms, std 0.000 ms, min 4.000, max 4.000
+  period, PC wall     : mean 0.349 ms, std 0.006 ms, min 0.337, max 0.373
+  our reply time      : median 0.075 ms, p99 0.085 ms, max 0.089 ms (deadline 4 ms)
+
+== UR e-Series (URSim 5.26, emulated) ==
+round trip: move_joints max joint error 4.44e-16 rad; move_pose TCP error 5.79e-11 m
+FK vs controller-reported pose: 5.79e-11 m
+step-4 correct_path executed through the interface: max waypoint error 5.63e-10 m (6 waypoints)
+stream 1000 cycles (2 s, 2 mm ramp): stopped=False late=0 final error 5.85e-11 m
+  period, robot clock : mean 2.000 ms, std 0.000 ms, min 2.000, max 2.000
+  period, PC wall     : mean 3.003 ms, std 0.289 ms, min 1.916, max 6.568
+  our reply time      : median 0.722 ms, p99 1.620 ms, max 4.796 ms (deadline 2 ms)
+
+== KUKA-RSI-like mock, realtime=True (robot side waits for absolute 4 ms ticks, 2 s) ==
+  period, PC wall: mean 4.000 ms, std 0.016 ms, min 3.777, max 4.171; late=0
+
+== late-reply / lost-message behaviour ==
+KUKA-RSI mock, every reply 5 ms late from t = 20 ms: cycles=8 late=4 -> 'RSI: 4 late replies in a row (> 3 allowed, deadline 4 ms, last 6.4 ms)'
+KUKA-RSI mock, asks +8 mm: clamped=10, moved 5.000 mm
+KUKA-RSI mock, asks (5, 5, 0) mm = 7.07 mm: 'RSI: total correction 7.07 mm > 6 mm limit'
+ABB-like mock, 1000 ticks (4 s) without messages + one corrupt message: pose error vs last target 1.86e-16 m, status 'idle', rejected: 'robtarget: ABB quaternion norm is 2.000000, expected 1 (+-0.001)'
+URSim, PC silent for 400 ms (RTDE watchdog 20 Hz): 'URSim: servo program stopped by the controller (safety mode PROTECTIVE_STOP): RTDE watchdog (no input for > 50 ms) or protective stop'
+
+== slow policy: 6 ms per cycle ==
+MuJoCo UR5e (sim): cycles=300 late/missed=0 stopped=False robot-time span 2.392 s vs wall 2.185 s; reason ''
+KUKA-RSI-like mock: cycles=3 late/missed=4 stopped=True robot-time span 0.012 s vs wall 0.025 s; reason 'RSI: 4 late replies in a row (> 3 allowed, deadline 4 ms, last 7.7 ms)'
+UR e-Series (URSim 5.26, emulated): cycles=4 late/missed=6 stopped=True robot-time span 0.014 s vs wall 0.022 s; reason 'URSim: 6 controller cycles missed in a row (> 5 allowed): policy too slow for the 2 ms clock'
+
+== move that cannot execute ==
+ABB-like mock: MoveFailed: controller rejected the target: jointtarget: motors off: motion refused
+KUKA-RSI-like mock: MoveFailed: controller rejected the target: PTP: motors off: motion refused
+UR e-Series (URSim 5.26, emulated): MoveFailed: URSim robot mode POWER_OFF, not RUNNING: move not sent

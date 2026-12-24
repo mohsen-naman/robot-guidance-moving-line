@@ -1,0 +1,9 @@
+ok rotations
+ok kinematics (FK/IK round trip, Jacobian)
+ok kalman
+ok smoother limits
+ok tracking: 375 ticks, 0 allocations, max error after 2 s 0.0002 mm
+ok joint-limit stop: max joint-1 travel 0.0498 rad < 0.05 rad limit, 0 allocations
+ok measurement cap: newest 16 kept, 4 counted as dropped
+ok spsc: 1e6 items in order through an 8-slot ring
+ALL C++ TESTS PASSED

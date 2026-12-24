@@ -1,0 +1,35 @@
+........................................................................ [ 14%]
+........................................................................ [ 29%]
+.......................................................................s [ 43%]
+....s...s...s...s...s............ssss...s.s.s.s.s.s.s.sss............... [ 58%]
+....s..sss..s...s.sss.s................................................. [ 73%]
+........................................................................ [ 87%]
+............................................................             [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_robot_contract.py:86: URSim not reachable on 127.0.0.1:30004 (run steps/09_cross_brand/ursim.sh start && ./ursim.sh power)
+SKIPPED [1] tests/test_robot_contract.py:103: URSim not reachable on 127.0.0.1:30004 (run steps/09_cross_brand/ursim.sh start && ./ursim.sh power)
+SKIPPED [1] tests/test_robot_contract.py:115: URSim not reachable on 127.0.0.1:30004 (run steps/09_cross_brand/ursim.sh start && ./ursim.sh power)
+SKIPPED [1] tests/test_robot_contract.py:123: URSim not reachable on 127.0.0.1:30004 (run steps/09_cross_brand/ursim.sh start && ./ursim.sh power)
+SKIPPED [1] tests/test_robot_contract.py:133: URSim not reachable on 127.0.0.1:30004 (run steps/09_cross_brand/ursim.sh start && ./ursim.sh power)
+SKIPPED [1] tests/test_robot_contract.py:139: URSim not reachable on 127.0.0.1:30004 (run steps/09_cross_brand/ursim.sh start && ./ursim.sh power)
+SKIPPED [4] tests/test_robot_contract.py:147: URSim not reachable on 127.0.0.1:30004 (run steps/09_cross_brand/ursim.sh start && ./ursim.sh power)
+SKIPPED [1] tests/test_robot_contract.py:167: URSim not reachable on 127.0.0.1:30004 (run steps/09_cross_brand/ursim.sh start && ./ursim.sh power)
+SKIPPED [1] tests/test_robot_contract.py:182: not a streaming adapter
+SKIPPED [1] tests/test_robot_contract.py:180: URSim not reachable on 127.0.0.1:30004 (run steps/09_cross_brand/ursim.sh start && ./ursim.sh power)
+SKIPPED [1] tests/test_robot_contract.py:190: not a streaming adapter
+SKIPPED [1] tests/test_robot_contract.py:187: URSim not reachable on 127.0.0.1:30004 (run steps/09_cross_brand/ursim.sh start && ./ursim.sh power)
+SKIPPED [1] tests/test_robot_contract.py:203: not a streaming adapter
+SKIPPED [1] tests/test_robot_contract.py:201: URSim not reachable on 127.0.0.1:30004 (run steps/09_cross_brand/ursim.sh start && ./ursim.sh power)
+SKIPPED [2] tests/test_robot_contract.py:222: not a joint-streaming adapter
+SKIPPED [1] tests/test_robot_contract.py:219: URSim not reachable on 127.0.0.1:30004 (run steps/09_cross_brand/ursim.sh start && ./ursim.sh power)
+SKIPPED [1] tests/test_robot_contract.py:53: URSim not reachable on 127.0.0.1:30004 (run steps/09_cross_brand/ursim.sh start && ./ursim.sh power)
+SKIPPED [1] tests/test_robot_contract.py:423: URSim not reachable on 127.0.0.1:30004 (run steps/09_cross_brand/ursim.sh start && ./ursim.sh power)
+SKIPPED [1] tests/test_robot_contract.py:441: URSim not reachable on 127.0.0.1:30004 (run steps/09_cross_brand/ursim.sh start && ./ursim.sh power)
+SKIPPED [1] tests/test_robot_contract.py:478: the kinematic sim always executes a move inside the limits
+SKIPPED [1] tests/test_robot_contract.py:481: URSim not reachable on 127.0.0.1:30004 (run steps/09_cross_brand/ursim.sh start && ./ursim.sh power)
+SKIPPED [1] tests/test_robot_contract.py:510: not a streaming adapter
+SKIPPED [1] tests/test_robot_contract.py:506: URSim not reachable on 127.0.0.1:30004 (run steps/09_cross_brand/ursim.sh start && ./ursim.sh power)
+SKIPPED [1] tests/test_robot_contract.py:533: the kinematic sim finishes every move before move_joints returns
+SKIPPED [1] tests/test_robot_contract.py:531: not a streaming adapter
+SKIPPED [1] tests/test_robot_contract.py:529: URSim not reachable on 127.0.0.1:30004 (run steps/09_cross_brand/ursim.sh start && ./ursim.sh power)
+462 passed, 30 skipped in 34.62s

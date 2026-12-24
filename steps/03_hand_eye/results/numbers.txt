@@ -1,0 +1,48 @@
+== Setup ==
+camera noise per axis: 0.50 mm, 0.10 deg (rotation as a left rotvec in the camera frame)
+views: camera 0.4 m from target, optical axis tilted up to `spread` from the target normal, roll +-spread; robot poses from FK of IK-planned joints (official UR5e DH)
+trials per point: 200 (different views and noise each)
+
+== Zero noise, 10 poses ==
+X error: 1.5e-16 m, 4.6e-16 rad
+
+== X error vs number of poses (spread 45 deg) ==
+   poses  median mm   p95 mm  median deg  p95 deg  rejected
+       3       2.55     8.49       0.261    0.882     1/200
+       4       1.66     3.38       0.183    0.426     0/200
+       5       1.43     3.22       0.149    0.339     0/200
+       6       1.20     2.41       0.123    0.262     0/200
+       8       0.94     1.74       0.104    0.201     0/200
+      10       0.87     1.73       0.101    0.204     0/200
+      15       0.69     1.22       0.078    0.143     0/200
+      20       0.57     1.09       0.068    0.124     0/200
+      30       0.45     0.82       0.054    0.100     0/200
+
+== X error vs rotation spread (10 poses) ==
+     deg  median mm   p95 mm  median deg  p95 deg  rejected
+       5       8.06    14.64       0.826    1.622     0/200
+      10       3.94     7.24       0.410    0.810     0/200
+      15       2.57     4.64       0.283    0.537     0/200
+      20       1.96     3.63       0.213    0.405     0/200
+      30       1.25     2.39       0.144    0.266     0/200
+      45       0.87     1.73       0.101    0.204     0/200
+      60       0.65     1.28       0.083    0.160     0/200
+  rejected = solver refused: rotation axes too close to parallel (DegenerateCalibrationError)
+
+== Residuals a solver sees in practice (15 poses, spread 45 deg, median over trials) ==
+true X error (unknown on site):        0.69 mm, 0.078 deg
+target-in-base scatter (rms):           0.81 mm, 0.159 deg
+AX vs XB mismatch over all pairs (rms): 1.74 mm, 0.233 deg
+  -> scatter ~ camera noise (0.87 mm, 0.17 deg as 3D rms); it does NOT shrink with more poses,
+     the X error does. A scatter far above the noise level = bad data or a frame/order bug.
+     In-sample, it reads LOW (X was fitted to these stations). Held-out version below.
+
+== Held-out site check (fit on 15 stations, predict the target from 5 more; spread 45 deg) ==
+in-sample target scatter (15 fit stations): 0.82 mm, 0.158 deg
+held-out target error (5 new stations):     0.94 mm, 0.187 deg
+  -> use the held-out number for a pass/fail threshold.
+
+== One station pair at 179.9 deg, default noise, 5 stations ==
+all pairs kept (old solver)  median   1.19 mm, worst   366.2 mm /  180.0 deg, > 10 mm in 17/200
+pairs > 170 deg dropped      median   1.22 mm, worst     4.7 mm /    0.5 deg, > 10 mm in 0/200
+  -> log(R) near 180 deg has an ambiguous axis sign: noise flips beta, alpha ~ -R_X beta.

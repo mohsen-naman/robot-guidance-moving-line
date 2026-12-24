@@ -1,0 +1,13 @@
+tests/test_realtime_cpp.py::test_cpp_unit_tests PASSED                   [  8%]
+tests/test_realtime_cpp.py::test_replay_matches_python[nominal] PASSED   [ 16%]
+tests/test_realtime_cpp.py::test_replay_matches_python[joint_limit] PASSED [ 25%]
+tests/test_realtime_cpp.py::test_replay_matches_python[ff_speed_stop] PASSED [ 33%]
+tests/test_realtime_cpp.py::test_replay_matches_python[camera_dropout] PASSED [ 41%]
+tests/test_realtime_cpp.py::test_replay_matches_python[burst_out_of_order] PASSED [ 50%]
+tests/test_realtime_cpp.py::test_replay_detects_a_difference PASSED      [ 58%]
+tests/test_realtime_cpp.py::test_rt_loop_no_allocation_and_tracks[default] PASSED [ 66%]
+tests/test_realtime_cpp.py::test_rt_loop_no_allocation_and_tracks[rt] PASSED [ 75%]
+tests/test_realtime_cpp.py::test_rt_loop_overrun_skips_ahead_and_counts PASSED [ 83%]
+tests/test_realtime_cpp.py::test_rt_loop_watchdog_stops_after_consecutive_misses PASSED [ 91%]
+tests/test_realtime_cpp.py::test_spsc_under_thread_sanitizer PASSED      [100%]
+============================= 12 passed in 11.47s ==============================

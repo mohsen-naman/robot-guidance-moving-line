@@ -1,0 +1,17 @@
+........................................................................ [ 14%]
+........................................................................ [ 29%]
+........................................................................ [ 43%]
+..........................................s...s...s...ss................ [ 58%]
+.........s......s..ss................................................... [ 73%]
+........................................................................ [ 87%]
+............................................................             [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_robot_contract.py:182: not a streaming adapter
+SKIPPED [1] tests/test_robot_contract.py:190: not a streaming adapter
+SKIPPED [1] tests/test_robot_contract.py:203: not a streaming adapter
+SKIPPED [2] tests/test_robot_contract.py:222: not a joint-streaming adapter
+SKIPPED [1] tests/test_robot_contract.py:478: the kinematic sim always executes a move inside the limits
+SKIPPED [1] tests/test_robot_contract.py:510: not a streaming adapter
+SKIPPED [1] tests/test_robot_contract.py:533: the kinematic sim finishes every move before move_joints returns
+SKIPPED [1] tests/test_robot_contract.py:531: not a streaming adapter
+483 passed, 9 skipped in 63.24s (0:01:03)

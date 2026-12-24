@@ -1,0 +1,73 @@
+# Key numbers of `make reproduce`, checked by tools/check_results.py.
+# Format: <step>/<results file> | <line as printed by make_results.py>
+# [check]: seeded randomness + simulated time -> must agree (integers exactly, decimals to 2 units of the
+#          last printed digit, scientific-notation round-off up to 10x). `*` = a wall-clock number, ignored.
+# [report]: wall-clock numbers (compute time, jitter, real-time brand mocks, miss counts): the line that
+#           starts with the given text is printed, never compared.
+
+[check]
+01_transforms/numbers.txt | slerp midpoint angle from start: 45.000 deg (expected 45)
+01_transforms/numbers.txt | in (40, 90, -25) -> out (65.000, 90.000, 0.000)   matrix err 1.1e-16
+01_transforms/numbers.txt | ## Frame graph: base->flange->camera->part, t = [0.4, 0.05, 1.2] m; error vs ref 0.000 mm, 0.000 deg
+01_transforms/numbers.txt | max |R_in - R_out| after quat -> KUKA -> matrix: 1.9e-14
+
+02_kinematics/numbers.txt | our FK (Menagerie DH) vs MuJoCo: max translation 6.88e-16 m, max rotation 1.22e-15 rad
+02_kinematics/numbers.txt | official UR5e DH vs Menagerie model: mean 0.96 mm, max 1.47 mm
+02_kinematics/numbers.txt | poses: 10000; original q among the solutions: 10000/10000
+02_kinematics/numbers.txt | solution count histogram: 2: 296, 4: 1530, 6: 546, 8: 7628
+
+03_hand_eye/numbers.txt |       10       0.87     1.73       0.101    0.204     0/200
+03_hand_eye/numbers.txt |       15       0.69     1.22       0.078    0.143     0/200
+03_hand_eye/numbers.txt | held-out target error (5 new stations):     0.94 mm, 0.187 deg
+03_hand_eye/numbers.txt | pairs > 170 deg dropped      median   1.22 mm, worst     4.7 mm /    0.5 deg, > 10 mm in 0/200
+
+04_static_guidance/numbers.txt | accepted: 100/100  rejects: {}
+04_static_guidance/numbers.txt |   position: median 0.921  p95 1.563  max 2.126 mm
+04_static_guidance/numbers.txt |   rotation: median 0.143  p95 0.300  max 0.421 deg
+04_static_guidance/numbers.txt | B ref-shot noise only  pos median 0.267  p95 0.267  max 0.267 mm | rot median 0.023 deg
+04_static_guidance/numbers.txt | accepted: 72/100
+
+05_trajectories/numbers.txt |        1.00            1.0293          1.1293         +9.7 %   cruise, a_max hit
+05_trajectories/numbers.txt |    each joint alone [s]: [1.159 0.942 1.048 0.63  1.296 1.63 ]  -> slowest 1.630 s;  synced line 1.630 s
+05_trajectories/numbers.txt |    new plan from the moving state: 0.779 s (arrive at 1.391 s); from rest at the same q it would be 0.888 s
+05_trajectories/numbers.txt |    scurve   : segments [0.966, 0.604, 0.442, 0.446, 0.451, 0.537] s, total 3.446 s
+
+06_planning/numbers.txt |   mesh contacts 33, missed by ours 0; ours reports 42 contacts (conservative)
+06_planning/numbers.txt | success 50/50 (100 %)
+06_planning/numbers.txt | waypoints: before median 26, after median 3
+06_planning/numbers.txt | min clearance over all 788 8-ms setpoints: 22.9 mm (margin 20 mm)
+
+07_dynamic_guidance/numbers.txt | (a) naive: newest image + flange pose NOW, no prediction   mean  56.07  p95  56.49  max  56.68   stop: -
+07_dynamic_guidance/numbers.txt | (b) flange pose AT CAPTURE, no prediction                  mean  72.84  p95  73.16  max  73.39   stop: -
+07_dynamic_guidance/numbers.txt | (c) capture pose + Kalman + prediction + feedforward       mean   0.54  p95   0.93  max   1.33   stop: -
+07_dynamic_guidance/numbers.txt | (c) with the step-3 CALIBRATED mount instead of X_TRUE     mean   0.90  p95   1.41  max   1.67   stop: -
+07_dynamic_guidance/numbers.txt | box straight ahead   belt 0.3 m/s: stop at 0.704 s (collision ahead), min clearance over the run incl. braking  20.5 mm; compute mean * / p99 * / max * ms
+
+08_realtime_cpp/numbers.txt |     q 6.7e-16, qd 3.8e-15, qdd 1.6e-13, kf_t 0.0e+00, kf_x 5.3e-16  -> worst 1.6e-13 < 1e-9; status/reason identical on every tick: True; C++ loop allocations: 0
+
+09_cross_brand/numbers.txt | round trip: move_joints max joint error 0.00e+00 rad; move_pose TCP error 2.68e-16 m
+09_cross_brand/numbers.txt | KUKA-RSI mock, asks (5, 5, 0) mm = 7.07 mm: 'RSI: total correction 7.07 mm > 6 mm limit'
+
+09b_all_brands/numbers.txt | sim               : steady error mean 0.699 mm, max 0.944 mm; reply median * ms; misses 0; stopped=False
+09b_all_brands/numbers.txt | kuka/stream       : moved 5.000 mm, clamped cycles 34, stopped=False
+09b_all_brands/numbers.txt | increments from command  pose: command x max 1.000 mm (target 1.000), stopped=False ''
+09b_all_brands/numbers.txt | increments from feedback pose: command x max 4.000 mm (target 1.000), stopped=True 'MotoPlus increment: target needs a joint step above the speed limit / outside the limits'
+
+10_full_sim_demo/numbers.txt | sim                          stream: 20/20 reached; final error mean 1.11 / max 1.74 mm, mean 0.166 / max 0.215 deg; misses *  [* s]
+10_full_sim_demo/numbers.txt |   hand-eye X error 1.25 mm / 0.158 deg
+10_full_sim_demo/numbers.txt | kuka (RSI default)           stream: REFUSED: KUKA-RSI-like mock: corrections limited to ±5 mm per axis (configured default limits, RSI-like 4 ms correction loop, default object limits (+ PTP messages) [A] candidate); the part travels 751.096 mm: tracking needs absolute targets  [* s]
+
+[report]
+02_kinematics/numbers.txt | timing (Python, this laptop):
+05_trajectories/numbers.txt | planning time (Python, 6 joints
+06_planning/numbers.txt | planning time RRT (s):
+07_dynamic_guidance/numbers.txt | n = 2390 ticks:
+08_realtime_cpp/numbers.txt | C++ (rt::Tracker)
+08_realtime_cpp/numbers.txt | 125 Hz RT policy
+08_realtime_cpp/numbers.txt | 500 Hz RT policy
+09b_all_brands/numbers.txt | tracking cycle incl. IK + FANUC encoding:
+10_full_sim_demo/numbers.txt |   loop: 8 ms period:
+10_full_sim_demo/numbers.txt | fanuc                        stream:
+10_full_sim_demo/numbers.txt | abb                          stream:
+10_full_sim_demo/numbers.txt | ur                           stream:
+10_full_sim_demo/numbers.txt | total cost:

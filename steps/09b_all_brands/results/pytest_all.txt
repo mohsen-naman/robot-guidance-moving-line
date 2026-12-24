@@ -1,0 +1,2 @@
+$ pytest -q   (full suite, URSim NOT running: its tests skip)
+783 passed, 85 skipped in 44.49s

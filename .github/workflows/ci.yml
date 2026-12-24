@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.12", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      # Headless: no test opens the interactive viewer; the offscreen-render tests use EGL on Linux
+      # (and skip if no OpenGL context can be created).
+      - name: System packages (Linux, offscreen OpenGL)
+        if: startsWith(matrix.os, 'ubuntu')
+        run: |
+          sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libgles2 libegl-mesa0 libgl1-mesa-dri
+          echo "MUJOCO_GL=egl" >> "$GITHUB_ENV"
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,crosscheck,cpp]"
+
+      # ThreadSanitizer (tests/test_realtime_cpp.py) aborts on kernels with high mmap ASLR entropy.
+      - name: Allow ThreadSanitizer (Linux)
+        if: startsWith(matrix.os, 'ubuntu')
+        run: sudo sysctl vm.mmap_rnd_bits=28
+
+      # Same as `make test` locally: C++ build + C++ unit tests + every test except the `wallclock`
+      # ones (real deadlines; shared runners are not idle). PY=python: the runner's Python, no .venv.
+      - name: Tests (make test)
+        run: make test PY=python

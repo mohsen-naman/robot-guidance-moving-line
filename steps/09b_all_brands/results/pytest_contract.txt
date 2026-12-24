@@ -1,0 +1,2 @@
+$ pytest -q tests/test_robot_contract.py tests/test_brand_formats.py   (URSim NOT running)
+442 passed, 85 skipped in 10.27s

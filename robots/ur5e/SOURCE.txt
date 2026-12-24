@@ -1,0 +1,6 @@
+UR5e MJCF model and meshes, unmodified, from MuJoCo Menagerie:
+  https://github.com/google-deepmind/mujoco_menagerie/tree/main/universal_robots_ur5e
+  last commit touching that folder at download time (2026-12-07): fb36886b3023db08c198264e1e9956ab202c3e3b
+License: BSD-3-Clause (ROS Industrial Consortium), see LICENSE in this folder.
+Only this folder was fetched (raw.githubusercontent.com); not the whole Menagerie.
+Used by sim/scene.py. Frames vs our DH model: see steps/02_kinematics/LEARN.md.

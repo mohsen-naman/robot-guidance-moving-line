@@ -1,0 +1,22 @@
+== FK vs MuJoCo flange (attachment_site), random q in [-2pi, 2pi]^6 ==
+configs: 1000
+our FK (Menagerie DH) vs MuJoCo: max translation 6.88e-16 m, max rotation 1.22e-15 rad
+official UR5e DH vs Menagerie model: mean 0.96 mm, max 1.47 mm
+fixed offsets: T_world_base = identity, T_base_link_base = Rz(180 deg), T_flange_attachment_site = identity
+
+== IK (official DH), FK∘IK round trip on random q in [-pi, pi]^6 ==
+poses: 10000; original q among the solutions: 10000/10000
+max error over ALL solutions: translation 6.52e-13 m, rotation 5.83e-12 rad
+solution count histogram: 2: 296, 4: 1530, 6: 546, 8: 7628
+  (fewer than 8 = some branches out of reach: theta5 or theta3 has |cos| > 1)
+timing (Python, this laptop): ik_all 140 us, ik_closest 175 us per call
+
+== Jacobian (flange, base frame) vs central finite differences, 200 random q ==
+max abs difference: 2.29e-10
+
+== Singularity margins and smallest singular value of J ==
+case               shoulder |rho| m  elbow |s3|  wrist |s5|  sigma_min
+generic                    6.10e-01    9.85e-01    9.32e-01   2.01e-01
+elbow (q3=0)               3.77e-01    0.00e+00    9.32e-01   5.05e-17
+wrist (q5=0)               6.10e-01    9.85e-01    0.00e+00   4.56e-17
+shoulder (rho=0)           2.26e-17    5.86e-01    8.41e-01   7.17e-17

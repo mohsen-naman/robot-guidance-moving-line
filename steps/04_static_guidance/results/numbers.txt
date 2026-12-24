@@ -1,0 +1,41 @@
+== Setup ==
+hand-eye X_cal (step 3, 15 views, 45 deg): error vs truth 0.77 mm, 0.070 deg
+camera noise per axis: 0.50 mm, 0.10 deg; part ~0.40 m from camera
+teach (B): reference measured with X_cal, 10 shots averaged: 0.52 mm, 0.064 deg from truth (of which shot noise alone, true X: 0.27 mm, 0.023 deg)
+part placement per cycle: +-5 cm x/y, +-15 deg yaw, +-2 deg tilt (uniform, in the reference part frame)
+path: 6 waypoints ('approach', 'seam1', 'seam2', 'seam3', 'seam4', 'retract'), 10 cm TCP; sim DH + Menagerie limits (elbow +-pi)
+checks: offset plausibility (8 cm / 20 deg), IK chained from q_meas, joint limits, singularity margins,
+        max joint step 60 deg between waypoints; transfer move q_meas -> approach reported, not limited
+
+== 100 realistic placements (reference B, what is sent) ==
+accepted: 100/100  rejects: {}
+final waypoint error, worst waypoint per cycle, FK of sent joints vs truth:
+  position: median 0.921  p95 1.563  max 2.126 mm
+  rotation: median 0.143  p95 0.300  max 0.421 deg
+transfer move q_meas -> approach (max |dq|): median 39.304  p95 42.741  max 44.403 deg
+largest joint step between waypoints: median 17.695  p95 20.181  max 20.665 deg
+
+== Error split (worst waypoint per cycle, same noise draws; each variant switches on ONE source) ==
+A cycle noise only     pos median 0.902  p95 1.570  max 2.052 mm | rot median 0.139 deg
+A calib only           pos median 0.633  p95 0.683  max 0.700 mm | rot median 0.070 deg
+A full                 pos median 1.098  p95 1.796  max 2.408 mm | rot median 0.168 deg
+B cycle noise only     pos median 0.902  p95 1.570  max 2.052 mm | rot median 0.139 deg
+B ref-shot noise only  pos median 0.267  p95 0.267  max 0.267 mm | rot median 0.023 deg
+B calib only           pos median 0.088  p95 0.153  max 0.166 mm | rot median 0.010 deg
+B full                 pos median 0.921  p95 1.563  max 2.126 mm | rot median 0.143 deg
+cycle noise = noisy camera in the cycle (true X, exact reference); calib = X_cal, noise-free camera
+everywhere; ref-shot noise = true X, clean cycle, reference from the 10 noisy teach shots; full = all.
+A = reference from CAD/fixture: the calibration error lands on the part in full.
+B = reference measured by the same camera, same X_cal, same capture pose: the hand-eye error mostly
+    cancels (what is left ~ |X error| x part motion seen from the camera). The reference-shot noise
+    does NOT cancel: it is a constant offset on every cycle -> average more teach shots.
+
+== Stress: 100 placements +-50 cm, any yaw, +-20 deg tilt (to exercise the rejects) ==
+kinematic checks only (plausibility clamp off):
+accepted: 72/100
+reject reasons: {'unreachable': 26, 'singularity': 1, 'jumps': 1}
+(reason, rejecting waypoint): {('unreachable', 'approach'): 22, ('unreachable', 'seam4'): 1, ('unreachable', 'seam2'): 1, ('singularity', 'retract'): 1, ('jumps', 'seam1'): 1, ('unreachable', 'seam3'): 2}
+  e.g. waypoint 0 (approach): unreachable (no IK solution: θ1 (wrist centre inside the d4 shoulder cylinder): cos = 2.282356 outside [-1, 1])
+  e.g. waypoint 0 (approach): unreachable (no IK solution: θ3 (θ1=+3.233, θ5=+1.261: arm too stretched or folded): cos = 2.369542 outside [-1, 1]; θ3 (θ1=+3.
+  e.g. waypoint 0 (approach): unreachable (no IK solution: θ1 (wrist centre inside the d4 shoulder cylinder): cos = 1.077250 outside [-1, 1])
+same placements with the 8 cm / 20 deg plausibility clamp on: accepted 0/100, rejects {'implausible': 100}

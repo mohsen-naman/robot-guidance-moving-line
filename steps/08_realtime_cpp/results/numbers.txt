@@ -1,0 +1,33 @@
+Step 08 real-time C++ port of the step-7 loop (mode full, simple smoother, no collision model)
+machine: Darwin 25.6.0 arm64, Apple clang, -O3, std::this_thread::sleep_until; each loop run below states its scheduling (default thread or Mach time-constraint RT policy)
+
+== Replay: Python vs C++ on the same recorded inputs (max |difference| over all ticks) ==
+nominal            (0.2 m/s belt, 4 s): 501 ticks, max images in one tick 1, stop: -
+    q 6.7e-16, qd 3.8e-15, qdd 1.6e-13, kf_t 0.0e+00, kf_x 5.3e-16  -> worst 1.6e-13 < 1e-9; status/reason identical on every tick: True; C++ loop allocations: 0
+joint_limit        (joint-1 limit at its 2 s value, 3 s): 376 ticks, max images in one tick 1, stop: joint limit ahead: braking from the next setpoint would cross a joint limit
+    q 4.4e-16, qd 4.7e-15, qdd 1.5e-13, kf_t 0.0e+00, kf_x 5.3e-16  -> worst 1.5e-13 < 1e-9; status/reason identical on every tick: True; C++ loop allocations: 0
+ff_speed_stop      (8 s, belt carries the part away; first check to fire: feedforward speed): 1001 ticks, max images in one tick 1, stop: feedforward joint speed above limit (part too fast here / near a singularity)
+    q 7.2e-15, qd 1.6e-14, qdd 4.5e-13, kf_t 0.0e+00, kf_x 1.2e-15  -> worst 4.5e-13 < 1e-9; status/reason identical on every tick: True; C++ loop allocations: 0
+camera_dropout     (2.5 s, every image from capture 30 on lost): 313 ticks, max images in one tick 1, stop: vision lost: newest image is 307 ms old (> 300 ms)
+    q 4.4e-16, qd 3.5e-15, qdd 2.1e-13, kf_t 0.0e+00, kf_x 3.6e-16  -> worst 2.1e-13 < 1e-9; status/reason identical on every tick: True; C++ loop allocations: 0
+burst_out_of_order (1.5 s, 4 ms camera + 0-20 ms latency jitter: several images per tick, unsorted): 189 ticks, max images in one tick 6, stop: -
+    q 8.9e-16, qd 5.7e-15, qdd 1.6e-13, kf_t 0.0e+00, kf_x 1.5e-15  -> worst 1.6e-13 < 1e-9; status/reason identical on every tick: True; C++ loop allocations: 0
+Differences are rounding only (no FMA, -ffp-contract=off; LU solves in a different order than LAPACK). The largest is in qdd: the feedforward q̈* is a finite difference / dt (x125), which magnifies 1e-15.
+
+== Compute time per tick on the nominal replay (tracking ticks only, single run, warm) ==
+Python (control.tracking)  mean    463.5 us  p99    651.3 us  max    660.0 us
+C++ (rt::Tracker)          mean      1.6 us  p99      2.1 us  max     13.5 us
+speed-up (mean): 291x  (the Python per-setpoint collision check of step 7 is NOT in either number)
+
+== Wall-clock loop, 10 s each: vision thread -> SPSC ring -> sleep_until(start + k*period) ==
+wake = actual wake-up - scheduled time; compute = tracker.step incl. draining the ring; miss = work of tick k ends after the grid time of tick k+1 -> the loop skips to the next grid time (no catch-up burst) and counts the skipped ticks; watchdog = 3 misses in a row -> stop + brake
+default = normal thread; RT policy = Mach THREAD_TIME_CONSTRAINT_POLICY on the control thread (macOS's closest to SCHED_FIFO; set once before the loop)
+125 Hz default       ticks 1250  wake mean 1516.4 p99  1992.3 max   5143.5 us | compute mean  17.8 p99  36.7 max  422.9 us | misses 0 skipped 0 watchdog 0 | allocs loop 0 vision 0 | ring drops 0 | final status tracking
+125 Hz RT policy     ticks 1250  wake mean   21.9 p99    49.7 max     82.9 us | compute mean  13.3 p99  30.9 max   49.2 us | misses 0 skipped 0 watchdog 0 | allocs loop 0 vision 0 | ring drops 0 | final status tracking
+500 Hz default       ticks 4998  wake mean  402.0 p99   494.6 max   5655.7 us | compute mean   7.9 p99  21.9 max   99.9 us | misses 1 skipped 2 watchdog 0 | allocs loop 0 vision 0 | ring drops 0 | final status tracking
+500 Hz RT policy     ticks 5000  wake mean   14.3 p99    33.6 max     83.8 us | compute mean   8.3 p99  22.8 max   44.4 us | misses 0 skipped 0 watchdog 0 | allocs loop 0 vision 0 | ring drops 0 | final status tracking
+500 Hz RT + CPU load ticks 5000  wake mean    3.5 p99     5.3 max     21.7 us | compute mean   1.8 p99   3.2 max   10.4 us | misses 0 skipped 0 watchdog 0 | allocs loop 0 vision 0 | ring drops 0 | final status tracking
+Honest reading: macOS is not a real-time OS. The loop itself is deterministic (bounded compute, 0 allocations, no locks); the wake-up tail is the OS scheduler's. A normal thread's timer is coalesced (wakes ~0.4-1.5 ms late, by design, to save power); the time-constraint policy removes most of that, but nothing bounds the worst case (no RT kernel, no isolation, no memory locking on macOS): quote the RT-policy worst case as 'tens to ~100 us' (a reviewer rerun measured 126 us; these are single 10 s runs on one machine). On Linux one would add PREEMPT_RT, SCHED_FIFO priority, mlockall(MCL_CURRENT|MCL_FUTURE), an isolated core (isolcpus/nohz_full + affinity) and clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME): typical worst-case wake-up then tens of us instead of ms.
+
+== Heap allocations inside the loop ==
+global operator new replaced with a per-thread counter (src/alloc_counter.cpp): 0 in rt_replay, 0 in rt_loop (control AND vision thread), 0 in rt_tests (which also runs with EIGEN_RUNTIME_NO_MALLOC and first checks that the counter does see one `new`).
