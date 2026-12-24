@@ -9,7 +9,7 @@ a moving conveyor and tracks it, through one interface with adapters modelled on
 Yaskawa, Comau, UR). Built in eleven milestones in Python and C++, simulated in MuJoCo.
 
 <p align="center">
-  <img src="docs/media/hero_m10.gif" width="100%" alt="Simulated run: the guided UR5e finds and tracks a part on a moving belt and reaches the touch point">
+  <img src="docs/media/hero_m10.webp" width="100%" alt="Simulated run: the guided UR5e finds and tracks a part on a moving belt and reaches the touch point">
 </p>
 <p align="center"><sub><b>Simulated</b> (Blender render of a simulated run): run 1 of 20, belt 0.2 m/s, camera 20 Hz and 80 ms late.
 The tool ends 0.92 mm from the touch point (tolerance 3 mm); worst of 20 runs 1.74 mm.</sub></p>
@@ -22,25 +22,25 @@ All clips are Blender renders of this project's simulated joint angles and part 
 
 ### Tracking a moving part (step 7)
 
-<p align="center"><img src="docs/media/m07_tracking_b_vs_c.gif" width="100%" alt="Simulated tracking: capture pose only vs full method"></p>
+<p align="center"><img src="docs/media/m07_tracking_b_vs_c.webp" width="100%" alt="Simulated tracking: capture pose only vs full method"></p>
 
 <sub>Left: no prediction, the tool trails the part by 72.7 mm. Right: Kalman filter + prediction + feedforward: 0.44 mm (5-seed mean 0.54 mm).</sub>
 
 ### Safe braking (step 7)
 
-<p align="center"><img src="docs/media/m07_braking_unchecked_vs_checked.gif" width="100%" alt="Simulated braking: setpoint-only check vs whole braking path checked"></p>
+<p align="center"><img src="docs/media/m07_braking_unchecked_vs_checked.webp" width="100%" alt="Simulated braking: setpoint-only check vs whole braking path checked"></p>
 
 <sub>Checking only the next setpoint, the brake ends 24.8 mm inside a box. Checking the whole braking path, it stops 20.5 mm clear.</sub>
 
 ### Motion planning (step 6)
 
-<p align="center"><img src="docs/media/m06_straight_vs_planned.gif" width="100%" alt="Simulated motion: straight joint move vs planned move over a wall"></p>
+<p align="center"><img src="docs/media/m06_straight_vs_planned.webp" width="100%" alt="Simulated motion: straight joint move vs planned move over a wall"></p>
 
 <sub>A straight move would cut 27 mm into the wall; the planner goes over it with ≥ 22.9 mm clearance.</sub>
 
 ### One guidance layer, six interfaces (steps 9–10)
 
-<p align="center"><img src="docs/media/brands_grid.gif" width="100%" alt="Simulated runs through six controller interface mocks"></p>
+<p align="center"><img src="docs/media/brands_grid.webp" width="100%" alt="Simulated runs through six controller interface mocks"></p>
 
 <sub>Same part and code: final error 0.91–1.76 mm on every route; a KUKA RSI-like route with default limits is refused before any motion.</sub>
 
